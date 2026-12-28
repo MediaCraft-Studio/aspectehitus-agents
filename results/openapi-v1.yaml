@@ -47,6 +47,31 @@ paths:
       x-requirement-status: PROPOSED
       security: []
       parameters:
+    UserId:
+      name: userId
+      in: path
+      required: true
+      schema: {type: string}
+    RoleId:
+      name: roleId
+      in: path
+      required: true
+      schema: {type: string}
+    TranslationId:
+      name: translationId
+      in: path
+      required: true
+      schema: {type: string}
+    ServiceId:
+      name: serviceId
+      in: path
+      required: true
+      schema: {type: string}
+    EquipmentId:
+      name: equipmentId
+      in: path
+      required: true
+      schema: {type: string}
         - $ref: '#/components/parameters/Slug'
         - $ref: '#/components/parameters/Locale'
       responses:
@@ -636,6 +661,527 @@ paths:
           $ref: '#/components/responses/Unauthorized'
         '403':
           $ref: '#/components/responses/Forbidden'
+  /api/v1/admin/users:
+    get:
+      tags: [Admin Authentication]
+      summary: List administrative users
+      x-required-permission: user.manage
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      security:
+        - AdminSession: []
+      responses:
+        '200':
+          description: Scoped user list without credentials or session secrets.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUserListResponse'
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      tags: [Admin Authentication]
+      summary: Create an administrative user
+      x-required-permission: user.manage
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      description: AI accounts cannot create users. Invitation and password setup remain OPEN.
+      security:
+        - AdminSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminUserCreate'
+      responses:
+        '201':
+          description: User created; no password or token is returned.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUserResponse'
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /api/v1/admin/users/{userId}:
+    patch:
+      tags: [Admin Authentication]
+      summary: Update user profile or account state
+      x-required-permission: user.manage
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      security:
+        - AdminSession: []
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminUserUpdate'
+      responses:
+        '200':
+          description: User updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminUserResponse'
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/v1/admin/users/{userId}/roles:
+    put:
+      tags: [Admin Authentication]
+      summary: Replace a user's role assignments
+      x-required-permission: role.assign
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      description: Critical access change; AI accounts are always denied.
+      security:
+        - AdminSession: []
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/UserRolesReplace'
+      responses:
+        '200':
+          description: Role assignments changed and audited.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserRolesResponse'
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/v1/admin/access/roles:
+    get:
+      tags: [Admin Authentication]
+      summary: List role definitions and permissions
+      x-required-permission: access.roles.read
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      security:
+        - AdminSession: []
+      responses:
+        '200':
+          description: Role definitions visible to caller.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoleListResponse'
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /api/v1/admin/access/roles/{roleId}/permissions:
+    put:
+      tags: [Admin Authentication]
+      summary: Replace permissions assigned to a role
+      x-required-permission: access.roles.manage
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      description: Proposed owner-only critical operation. AI accounts are denied.
+      security:
+        - AdminSession: []
+      parameters:
+        - $ref: '#/components/parameters/RoleId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RolePermissionsReplace'
+      responses:
+        '200':
+          description: Role permissions updated and audited.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/RoleResponse'
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/v1/admin/users/{userId}/revoke-sessions:
+    post:
+      tags: [Admin Authentication]
+      summary: Revoke all active sessions for a user
+      x-required-permission: user.sessions.revoke
+      x-requirement-status: DIRECT_RULE_PROPOSED_PERMISSION
+      security:
+        - AdminSession: []
+      parameters:
+        - $ref: '#/components/parameters/UserId'
+      responses:
+        '200':
+          description: Active sessions revoked.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/SessionRevocationResponse'
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /api/v1/admin/translations:
+    get:
+      tags: [Admin CMS]
+      summary: List translations and review states
+      x-required-permission: localization.translation.read
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      security:
+        - AdminSession: []
+      parameters:
+        - $ref: '#/components/parameters/Locale'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Translation records within caller scope.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TranslationListResponse'
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      tags: [Admin CMS]
+      summary: Create a translation draft
+      x-required-permission: localization.translation.edit
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      description: Machine-assisted translation remains draft until human review.
+      security:
+        - AdminSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TranslationDraftCreate'
+      responses:
+        '201':
+          description: Translation draft created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TranslationResponse'
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '422': {$ref: '#/components/responses/ValidationError'}
+  /api/v1/admin/translations/{translationId}:
+    patch:
+      tags: [Admin CMS]
+      summary: Edit a translation draft
+      x-required-permission: localization.translation.edit
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      security:
+        - AdminSession: []
+      parameters:
+        - $ref: '#/components/parameters/TranslationId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/TranslationUpdate'
+      responses:
+        '200':
+          description: Translation updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TranslationResponse'
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/v1/admin/translations/{translationId}/approve:
+    post:
+      tags: [Admin CMS]
+      summary: Approve a translation
+      x-required-permission: localization.translation.approve
+      x-requirement-status: DIRECT_RULE_PROPOSED_PERMISSION
+      description: Human review is required; approval is distinct from page publication.
+      security:
+        - AdminSession: []
+      parameters:
+        - $ref: '#/components/parameters/TranslationId'
+      responses:
+        '200':
+          description: Translation approved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TranslationResponse'
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/v1/admin/translations/{translationId}/publish:
+    post:
+      tags: [Admin CMS]
+      summary: Publish an approved translation
+      x-required-permission: localization.translation.publish
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      security:
+        - AdminSession: []
+      parameters:
+        - $ref: '#/components/parameters/TranslationId'
+      responses:
+        '200':
+          description: Translation published after server-side workflow checks.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/TranslationResponse'
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/v1/admin/services:
+    get:
+      tags: [Admin CMS]
+      summary: List services in CMS
+      x-required-permission: catalog.service.read
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      security:
+        - AdminSession: []
+      responses:
+        '200':
+          description: Scoped services.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminServiceListResponse'
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      tags: [Admin CMS]
+      summary: Create a service draft
+      x-required-permission: catalog.service.manage
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      security:
+        - AdminSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminServiceWrite'
+      responses:
+        '201':
+          description: Service draft created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminServiceResponse'
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /api/v1/admin/services/{serviceId}:
+    patch:
+      tags: [Admin CMS]
+      summary: Update service
+      x-required-permission: catalog.service.manage
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      security:
+        - AdminSession: []
+      parameters:
+        - $ref: '#/components/parameters/ServiceId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminServiceWrite'
+      responses:
+        '200':
+          description: Service updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminServiceResponse'
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/v1/admin/materials:
+    get:
+      tags: [Admin CMS]
+      summary: List materials in CMS
+      x-required-permission: catalog.material.read
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      security:
+        - AdminSession: []
+      responses:
+        '200':
+          description: Materials with internal fields only for authorized callers.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMaterialListResponse'
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      tags: [Admin CMS]
+      summary: Create a material draft
+      x-required-permission: catalog.material.manage
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      security:
+        - AdminSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminMaterialWrite'
+      responses:
+        '201':
+          description: Material draft created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMaterialResponse'
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /api/v1/admin/materials/{materialId}:
+    patch:
+      tags: [Admin CMS]
+      summary: Update material
+      x-required-permission: catalog.material.manage
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      security:
+        - AdminSession: []
+      parameters:
+        - $ref: '#/components/parameters/MaterialId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminMaterialWrite'
+      responses:
+        '200':
+          description: Material updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminMaterialResponse'
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/v1/admin/equipment:
+    get:
+      tags: [Admin CMS]
+      summary: List equipment and permitted internal assignment fields
+      x-required-permission: catalog.equipment.read
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      security:
+        - AdminSession: []
+      responses:
+        '200':
+          description: Equipment scoped to caller.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminEquipmentListResponse'
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+    post:
+      tags: [Admin CMS]
+      summary: Create equipment record
+      x-required-permission: catalog.equipment.manage
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      security:
+        - AdminSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminEquipmentWrite'
+      responses:
+        '201':
+          description: Equipment created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminEquipmentResponse'
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+  /api/v1/admin/equipment/{equipmentId}:
+    patch:
+      tags: [Admin CMS]
+      summary: Update equipment record
+      x-required-permission: catalog.equipment.manage
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      security:
+        - AdminSession: []
+      parameters:
+        - $ref: '#/components/parameters/EquipmentId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminEquipmentWrite'
+      responses:
+        '200':
+          description: Equipment updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminEquipmentResponse'
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+  /api/v1/admin/inquiries/{inquiryId}:
+    patch:
+      tags: [Admin Inquiries]
+      summary: Update inquiry state and internal note
+      x-required-permission: inquiry.manage
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      description: Personal data is restricted to authorized handlers; changes are audited.
+      security:
+        - AdminSession: []
+      parameters:
+        - $ref: '#/components/parameters/InquiryId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/AdminInquiryUpdate'
+      responses:
+        '200':
+          description: Inquiry updated.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminInquiryResponse'
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
+        '404': {$ref: '#/components/responses/NotFound'}
+        '409': {$ref: '#/components/responses/Conflict'}
+  /api/v1/admin/audit-events:
+    get:
+      tags: [Admin Authentication]
+      summary: Read audit events
+      x-required-permission: audit.read
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      description: Never return passwords, tokens, secrets or unnecessary personal data.
+      security:
+        - AdminSession: []
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+        - name: actor_user_id
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: action
+          in: query
+          required: false
+          schema:
+            type: string
+      responses:
+        '200':
+          description: Audit events within caller scope.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AuditEventListResponse'
+        '401': {$ref: '#/components/responses/Unauthorized'}
+        '403': {$ref: '#/components/responses/Forbidden'}
   /api/v1/admin/inquiries/{inquiryId}:
     get:
       tags: [Admin Inquiries]
@@ -788,6 +1334,309 @@ components:
           schema:
             $ref: '#/components/schemas/ErrorResponse'
   schemas:
+    AdminUser:
+      type: object
+      required: [id, login_identifier, account_state, roles]
+      properties:
+        id: {type: string}
+        login_identifier: {type: string}
+        display_name: {type: [string, 'null']}
+        account_state: {type: string, enum: [active, suspended, invited]}
+        roles:
+          type: array
+          items: {type: string}
+      additionalProperties: false
+    AdminUserCreate:
+      type: object
+      required: [login_identifier]
+      properties:
+        login_identifier: {type: string}
+        display_name: {type: [string, 'null']}
+      additionalProperties: false
+    AdminUserUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        display_name: {type: [string, 'null']}
+        account_state: {type: string, enum: [active, suspended]}
+      additionalProperties: false
+    AdminUserListResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items: {$ref: '#/components/schemas/AdminUser'}
+        meta: {$ref: '#/components/schemas/Meta'}
+      additionalProperties: false
+    AdminUserResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data: {$ref: '#/components/schemas/AdminUser'}
+        meta: {$ref: '#/components/schemas/Meta'}
+      additionalProperties: false
+    UserRolesReplace:
+      type: object
+      required: [role_codes]
+      properties:
+        role_codes:
+          type: array
+          uniqueItems: true
+          items: {type: string}
+      additionalProperties: false
+    UserRolesResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          required: [user_id, role_codes]
+          properties:
+            user_id: {type: string}
+            role_codes:
+              type: array
+              items: {type: string}
+          additionalProperties: false
+        meta: {$ref: '#/components/schemas/Meta'}
+      additionalProperties: false
+    Role:
+      type: object
+      required: [id, code, name, permissions]
+      properties:
+        id: {type: string}
+        code: {type: string}
+        name: {type: string}
+        permissions:
+          type: array
+          items: {type: string}
+      additionalProperties: false
+    RoleListResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items: {$ref: '#/components/schemas/Role'}
+        meta: {$ref: '#/components/schemas/Meta'}
+      additionalProperties: false
+    RolePermissionsReplace:
+      type: object
+      required: [permission_codes]
+      properties:
+        permission_codes:
+          type: array
+          uniqueItems: true
+          items: {type: string}
+      additionalProperties: false
+    RoleResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data: {$ref: '#/components/schemas/Role'}
+        meta: {$ref: '#/components/schemas/Meta'}
+      additionalProperties: false
+    SessionRevocationResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          required: [revoked_count]
+          properties:
+            revoked_count: {type: integer, minimum: 0}
+          additionalProperties: false
+        meta: {$ref: '#/components/schemas/Meta'}
+      additionalProperties: false
+    Translation:
+      type: object
+      required: [id, source_id, locale, state, content]
+      properties:
+        id: {type: string}
+        source_id: {type: string}
+        locale: {type: string, enum: [ru, et, en]}
+        state: {type: string, enum: [Draft, Pending Review, Approved, Published, Archived]}
+        content:
+          type: object
+          additionalProperties: true
+      additionalProperties: false
+    TranslationDraftCreate:
+      type: object
+      required: [source_id, locale, content]
+      properties:
+        source_id: {type: string}
+        locale: {type: string, enum: [ru, et, en]}
+        content:
+          type: object
+          additionalProperties: true
+        origin: {type: string, enum: [manual, machine_assisted]}
+      additionalProperties: false
+    TranslationUpdate:
+      type: object
+      required: [content]
+      properties:
+        content:
+          type: object
+          additionalProperties: true
+        expected_version: {type: integer, minimum: 1}
+      additionalProperties: false
+    TranslationListResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items: {$ref: '#/components/schemas/Translation'}
+        meta: {$ref: '#/components/schemas/Meta'}
+      additionalProperties: false
+    TranslationResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data: {$ref: '#/components/schemas/Translation'}
+        meta: {$ref: '#/components/schemas/Meta'}
+      additionalProperties: false
+    AdminService:
+      type: object
+      required: [id, title, state]
+      properties:
+        id: {type: string}
+        title: {type: string}
+        slug: {type: string}
+        state: {type: string, enum: [Draft, Pending Review, Approved, Published, Archived]}
+        description: {type: [string, 'null']}
+      additionalProperties: false
+    AdminServiceWrite:
+      type: object
+      required: [title]
+      properties:
+        title: {type: string}
+        slug: {type: string}
+        description: {type: [string, 'null']}
+        state: {type: string, enum: [Draft, Pending Review, Approved, Published, Archived]}
+      additionalProperties: false
+    AdminServiceListResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items: {$ref: '#/components/schemas/AdminService'}
+        meta: {$ref: '#/components/schemas/Meta'}
+      additionalProperties: false
+    AdminServiceResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data: {$ref: '#/components/schemas/AdminService'}
+        meta: {$ref: '#/components/schemas/Meta'}
+      additionalProperties: false
+    AdminMaterial:
+      type: object
+      required: [id, title, state]
+      properties:
+        id: {type: string}
+        title: {type: string}
+        state: {type: string, enum: [Draft, Pending Review, Approved, Published, Archived]}
+        internal_price:
+          type: [number, 'null']
+          minimum: 0
+          description: Internal only; never included in public DTOs.
+        attributes:
+          type: array
+          items: {$ref: '#/components/schemas/MaterialAttribute'}
+      additionalProperties: false
+    AdminMaterialWrite:
+      type: object
+      required: [title]
+      properties:
+        title: {type: string}
+        internal_price: {type: [number, 'null'], minimum: 0}
+        attributes:
+          type: array
+          items: {$ref: '#/components/schemas/MaterialAttribute'}
+        state: {type: string, enum: [Draft, Pending Review, Approved, Published, Archived]}
+      additionalProperties: false
+    AdminMaterialListResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items: {$ref: '#/components/schemas/AdminMaterial'}
+        meta: {$ref: '#/components/schemas/Meta'}
+      additionalProperties: false
+    AdminMaterialResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data: {$ref: '#/components/schemas/AdminMaterial'}
+        meta: {$ref: '#/components/schemas/Meta'}
+      additionalProperties: false
+    AdminEquipment:
+      type: object
+      required: [id, title, state]
+      properties:
+        id: {type: string}
+        title: {type: string}
+        state: {type: string, enum: [Draft, Pending Review, Approved, Published, Archived]}
+        internal_assignment:
+          type: [string, 'null']
+          description: Restricted internal field; independently scope-checked.
+      additionalProperties: false
+    AdminEquipmentWrite:
+      type: object
+      required: [title]
+      properties:
+        title: {type: string}
+        state: {type: string, enum: [Draft, Pending Review, Approved, Published, Archived]}
+        internal_assignment: {type: [string, 'null']}
+      additionalProperties: false
+    AdminEquipmentListResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items: {$ref: '#/components/schemas/AdminEquipment'}
+        meta: {$ref: '#/components/schemas/Meta'}
+      additionalProperties: false
+    AdminEquipmentResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data: {$ref: '#/components/schemas/AdminEquipment'}
+        meta: {$ref: '#/components/schemas/Meta'}
+      additionalProperties: false
+    AdminInquiryUpdate:
+      type: object
+      minProperties: 1
+      properties:
+        status: {type: string, enum: [received, in_progress, awaiting_client, closed, archived]}
+        internal_note: {type: [string, 'null']}
+      additionalProperties: false
+    AuditEvent:
+      type: object
+      required: [id, action, occurred_at, outcome]
+      properties:
+        id: {type: string}
+        actor_user_id: {type: [string, 'null']}
+        action: {type: string}
+        target_type: {type: [string, 'null']}
+        target_id: {type: [string, 'null']}
+        occurred_at: {type: string, format: date-time}
+        outcome: {type: string, enum: [success, denied, failure]}
+        request_id: {type: [string, 'null']}
+      additionalProperties: false
+    AuditEventListResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items: {$ref: '#/components/schemas/AuditEvent'}
+        meta: {$ref: '#/components/schemas/Meta'}
+      additionalProperties: false
     ErrorResponse:
       type: object
       required: [error]
