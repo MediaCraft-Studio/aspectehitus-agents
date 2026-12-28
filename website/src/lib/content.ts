@@ -16,7 +16,8 @@ const ru = {
   equipment:"Техника для выполнения работ", contact:"Расскажите, что нужно сделать", contactText:"Оставьте контактный номер — обсудим задачу и подготовим расчёт.",
   name:"Ваше имя", phone:"Телефон", email:"Email (необязательно)", message:"Кратко опишите задачу", send:"Подготовить заявку",
   formNote:"Форма пока демонстрационная. Безопасная отправка заявок будет подключена следующим этапом.",
-  faqTitle:"Частые вопросы",faq:[["В каких регионах вы работаете?","Работаем по Эстонии, особое внимание уделяем Ида-Вирумаа и соседним регионам."],["Какие работы можно заказать?","Укладку тротуарной плитки, установку бордюров, асфальтирование, подготовку оснований, благоустройство и зимнее обслуживание."],["Как получить расчёт стоимости?","Опишите задачу и оставьте номер телефона в форме. Форма пока демонстрационная; отправка заявок будет подключена отдельным этапом."],["Можно ли приложить фотографии объекта?","В текущей версии сайта загрузка фотографий ещё не подключена. Возможность прикрепления файлов будет добавлена вместе с безопасной обработкой заявок."]],\n  footer:"Строительные и благоустроительные работы в Эстонии."
+  faqTitle:"Частые вопросы",faq:[["В каких регионах вы работаете?","Работаем по Эстонии, особое внимание уделяем Ида-Вирумаа и соседним регионам."],["Какие работы можно заказать?","Укладку тротуарной плитки, установку бордюров, асфальтирование, подготовку оснований, благоустройство и зимнее обслуживание."],["Как получить расчёт стоимости?","Опишите задачу и оставьте номер телефона в форме. Форма пока демонстрационная; отправка заявок будет подключена отдельным этапом."],["Можно ли приложить фотографии объекта?","В текущей версии сайта загрузка фотографий ещё не подключена. Возможность прикрепления файлов будет добавлена вместе с безопасной обработкой заявок."]],
+  footer:"Строительные и благоустроительные работы в Эстонии."
 };
 const et = {
   nav:["Teenused","Materjalid","Portfoolio","Tehnika","Ettevõttest","KKK","Kontakt"],
@@ -31,7 +32,8 @@ const et = {
   equipment:"Töödeks vajalik tehnika",contact:"Kirjeldage oma töövajadust",contactText:"Jätke oma telefoninumber — arutame ülesande läbi ja koostame pakkumise.",
   name:"Teie nimi",phone:"Telefon",email:"E-post (valikuline)",message:"Kirjeldage lühidalt tööd",send:"Koosta päring",
   formNote:"Päringuvorm on esialgu näidis. Turvaline päringute saatmine lisatakse järgmises etapis.",
-  faqTitle:"Korduma kippuvad küsimused",faq:[["Millistes piirkondades te töötate?","Töötame üle Eesti, pöörates erilist tähelepanu Ida-Virumaale ja naaberpiirkondadele."],["Milliseid töid saab tellida?","Sillutiskivide paigaldust, äärekivitöid, asfalteerimist, aluspinna ettevalmistust, heakorratöid ja talvist hooldust."],["Kuidas hinnapakkumist saada?","Kirjeldage tööd ja jätke vormi oma telefoninumber. Vorm on praegu näidis; päringute saatmine lisatakse eraldi arendusetapis."],["Kas objektist saab fotosid lisada?","Praeguses veebiversioonis fotode üleslaadimine veel ei tööta. Failide lisamine tuleb koos päringute turvalise töötlemisega."]],\n  footer:"Ehitus- ja heakorratööd Eestis."
+  faqTitle:"Korduma kippuvad küsimused",faq:[["Millistes piirkondades te töötate?","Töötame üle Eesti, pöörates erilist tähelepanu Ida-Virumaale ja naaberpiirkondadele."],["Milliseid töid saab tellida?","Sillutiskivide paigaldust, äärekivitöid, asfalteerimist, aluspinna ettevalmistust, heakorratöid ja talvist hooldust."],["Kuidas hinnapakkumist saada?","Kirjeldage tööd ja jätke vormi oma telefoninumber. Vorm on praegu näidis; päringute saatmine lisatakse eraldi arendusetapis."],["Kas objektist saab fotosid lisada?","Praeguses veebiversioonis fotode üleslaadimine veel ei tööta. Failide lisamine tuleb koos päringute turvalise töötlemisega."]],
+  footer:"Ehitus- ja heakorratööd Eestis."
 };
 const en = {
   nav:["Services","Materials","Portfolio","Equipment","About","FAQ","Contact"],
@@ -46,7 +48,8 @@ const en = {
   equipment:"Equipment for the job",contact:"Tell us what needs to be done",contactText:"Leave your phone number and we will discuss the task and prepare an estimate.",
   name:"Your name",phone:"Phone",email:"Email (optional)",message:"Briefly describe the task",send:"Prepare request",
   formNote:"The form is a preview. Secure request submission will be connected in the next development stage.",
-  faqTitle:"Frequently asked questions",faq:[["Which areas do you serve?","We work across Estonia, with particular focus on Ida-Viru County and nearby areas."],["Which services can I request?","Paving, kerb installation, asphalt works, base preparation, landscaping and winter maintenance."],["How can I request an estimate?","Describe the task and leave your phone number in the form. The form is currently a preview; request submission will be connected in a separate development stage."],["Can I attach photos of the site?","Photo uploads are not available in the current website version. File attachments will be added together with secure request processing."]],\n  footer:"Construction and landscaping works in Estonia."
+  faqTitle:"Frequently asked questions",faq:[["Which areas do you serve?","We work across Estonia, with particular focus on Ida-Viru County and nearby areas."],["Which services can I request?","Paving, kerb installation, asphalt works, base preparation, landscaping and winter maintenance."],["How can I request an estimate?","Describe the task and leave your phone number in the form. The form is currently a preview; request submission will be connected in a separate development stage."],["Can I attach photos of the site?","Photo uploads are not available in the current website version. File attachments will be added together with secure request processing."]],
+  footer:"Construction and landscaping works in Estonia."
 };
 export const content:Record<Locale,typeof ru> = {ru,et,en};
 export function isLocale(value:string):value is Locale{return locales.includes(value as Locale);}
