@@ -3,6 +3,7 @@ export type Locale = (typeof locales)[number];
 
 const ru = {
   nav:["Услуги","Материалы","Портфолио","Техника","О компании","Контакты"],
+  materials:"Материалы",materialsTitle:"Подбор материалов под задачу",materialsText:"Состав материалов и объёмы уточняются при подготовке расчёта для конкретного объекта. Публичный прайс-лист пока не размещаем.",materialsNote:"Каталог будет пополняться по мере подтверждения ассортимента и характеристик.",
   eyebrow:"Строительство · благоустройство · Эстония",
   title:"Пространства, в которых всё на своём месте.",
   intro:"Укладка тротуарной плитки, установка бордюров, асфальтирование и благоустройство территорий.",
@@ -19,6 +20,7 @@ const ru = {
 };
 const et = {
   nav:["Teenused","Materjalid","Portfoolio","Tehnika","Ettevõttest","Kontakt"],
+  materials:"Materjalid",materialsTitle:"Materjalide valik vastavalt tööle",materialsText:"Materjalide koosseis ja kogused täpsustatakse konkreetse objekti hinnapakkumise koostamisel. Avalikku hinnakirja praegu ei avalda.",materialsNote:"Kataloog täieneb, kui tootevalik ja tehnilised andmed on kinnitatud.",
   eyebrow:"Ehitus · heakorratööd · Eesti", title:"Hästi tehtud töö loob korrastatud ruumi.",
   intro:"Sillutiskivide paigaldus, äärekivid, asfalteerimine ja territooriumide heakorratööd.",
   cta:"Küsi hinnapakkumist",more:"Vaata teenuseid",services:"Meie teenused",servicesTitle:"Tööd, mis loovad tugeva aluse",
@@ -33,6 +35,7 @@ const et = {
 };
 const en = {
   nav:["Services","Materials","Portfolio","Equipment","About","Contact"],
+  materials:"Materials",materialsTitle:"Materials selected for each project",materialsText:"Material types and quantities are confirmed when preparing an estimate for a specific site. We do not publish a public price list at this stage.",materialsNote:"The catalogue will grow as the product range and specifications are confirmed.",
   eyebrow:"Construction · landscaping · Estonia",title:"Well-built spaces. Thoughtful results.",
   intro:"Paving installation, kerbs, asphalt works and site landscaping.",cta:"Request an estimate",more:"Explore services",
   services:"What we do",servicesTitle:"Work that builds a solid foundation",
