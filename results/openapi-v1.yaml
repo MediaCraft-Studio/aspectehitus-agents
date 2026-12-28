@@ -2022,6 +2022,19 @@ components:
           description: Optional opaque IDs returned by the private inquiry-attachment upload endpoint. Each ID must be valid, unused and associated with this submission.
           items:
             type: string
+      allOf:
+        - if:
+            properties:
+              preferred_contact_method:
+                const: email
+            required: [preferred_contact_method]
+          then:
+            required: [email]
+            properties:
+              email:
+                type: string
+                format: email
+                minLength: 1
       additionalProperties: false
     InquiryAttachmentUploadAccepted:
       type: object
@@ -2286,7 +2299,7 @@ components:
       additionalProperties: false
     AdminInquiry:
       type: object
-      required: [id, name, phone, service_id, created_at]
+      required: [id, name, phone, service_id, city_or_address, preferred_contact_method, status, created_at]
       properties:
         id:
           type: string
@@ -2303,8 +2316,11 @@ components:
           type: string
         preferred_contact_method:
           type: string
+          enum: [phone, email, telegram]
         status:
           type: string
+          enum: [received, in_progress, awaiting_client, closed, archived]
+          description: Proposed workflow enum; final values require owner approval.
         created_at:
           type: string
           format: date-time
