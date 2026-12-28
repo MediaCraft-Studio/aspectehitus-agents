@@ -303,7 +303,7 @@
 | Поле | Смысл | Обязательность | Статус |
 |---|---|---:|---|
 | id | идентификатор попытки | да | PROPOSED |
-| inquiry_id | связанная заявка | да | PROPOSED |
+| outbox_id | событие outbox, для которого выполняется попытка | да | PROPOSED |
 | channel | канал уведомления | да | PROPOSED; V1 email |
 | delivery_state | состояние доставки | да | PROPOSED |
 | attempted_at | время попытки | да | PROPOSED |
