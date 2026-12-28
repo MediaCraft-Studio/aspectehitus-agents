@@ -1992,7 +1992,8 @@ components:
           minLength: 1
         preferred_contact_method:
           type: string
-          minLength: 1
+          enum: [phone, email, telegram]
+          description: Preferred channel for the company to contact the applicant.
         area:
           type: [number, 'null']
           minimum: 0
