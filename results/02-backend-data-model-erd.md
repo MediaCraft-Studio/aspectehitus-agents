@@ -45,7 +45,7 @@ erDiagram
     USER o|--o{ PUBLICATION_APPROVAL : decides
     USER o|--o{ MEDIA_PERMISSION : verifies
 
-    INQUIRY ||--o{ INQUIRY_ATTACHMENT : attaches
+    INQUIRY o|--o{ INQUIRY_ATTACHMENT : binds_after_submission
     INQUIRY ||--o{ INQUIRY_MATERIAL : selects
     MATERIAL ||--o{ INQUIRY_MATERIAL : referenced_by
     INQUIRY ||--o{ NOTIFICATION_ATTEMPT : notifies
@@ -215,10 +215,16 @@ erDiagram
       created_at datetime
     }
     INQUIRY_ATTACHMENT {
-      id identifier
-      inquiry_id identifier
-      media_asset_id identifier
+      id opaque_identifier
+      inquiry_id nullable_identifier
+      private_file_reference private_ref
       scan_state enum
+      detected_media_type string
+      byte_size integer
+      checksum string
+      created_at datetime
+      expires_at nullable_datetime
+      bound_at nullable_datetime
     }
     INQUIRY_MATERIAL {
       id identifier
@@ -226,6 +232,10 @@ erDiagram
       material_id identifier
       quantity_or_area string
     }
+
+
+**Lifecycle note:** an anonymous inquiry upload exists in private quarantine before the inquiry is submitted, so `inquiry_id` is nullable during that short-lived state. On successful inquiry submission, the server validates and atomically binds each eligible single-use attachment ID to that inquiry; expired, already-bound, invalid or unavailable attachments are rejected. This temporary intake entity is not a `MediaAsset` and cannot enter the internal portfolio archive or public media pipeline automatically. Exact expiry and technical limits remain OPEN.
+
     NOTIFICATION_ATTEMPT {
       id identifier
       inquiry_id identifier
