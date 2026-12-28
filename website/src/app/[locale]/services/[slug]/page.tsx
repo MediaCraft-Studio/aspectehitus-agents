@@ -1,8 +1,15 @@
 import Link from "next/link";
 import {notFound} from "next/navigation";
+import type {Metadata} from "next";
 import {isLocale,locales} from "@/lib/content";
 import {getServiceCopy,serviceSlugs} from "@/lib/service-content";
 
+export async function generateMetadata({params}:{params:Promise<{locale:string;slug:string}>}):Promise<Metadata>{
+ const {locale,slug}=await params;
+ if(!isLocale(locale)||!serviceSlugs.includes(slug as typeof serviceSlugs[number]))return {};
+ const t=getServiceCopy(locale,slug as typeof serviceSlugs[number]);
+ return {title:`${t.title} — Aspectehitus OÜ`,description:t.intro};
+}
 export function generateStaticParams(){
  return locales.flatMap(locale=>serviceSlugs.map(slug=>({locale,slug})));
 }
