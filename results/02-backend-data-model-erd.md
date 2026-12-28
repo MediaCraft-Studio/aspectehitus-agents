@@ -240,7 +240,7 @@ erDiagram
 
     NOTIFICATION_ATTEMPT {
       id identifier
-      inquiry_id identifier
+      outbox_id identifier
       channel string
       delivery_state string
       attempted_at datetime
