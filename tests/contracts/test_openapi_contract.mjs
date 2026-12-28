@@ -197,6 +197,16 @@ for (const code of backupPermissionCodes) {
 assert.match(backupSpec, /outside the primary server/i, "Backup spec must require off-host storage");
 assert.match(backupSpec, /restore.*tested|restoration has been tested/i, "Backup spec must require restore verification");
 assert.match(backupSpec, /isolated non-production environment/i, "Restore drills must be isolated from production");
+assert.match(erd, /NOTIFICATION_OUTBOX\s*\{/,
+  "ERD must model the transactional notification outbox");
+assert.match(erd, /NOTIFICATION_OUTBOX \|\|--o\{ NOTIFICATION_ATTEMPT/,
+  "Notification delivery attempts must belong to an outbox event");
+assert.match(erd, /BACKUP_OPERATION\s*\{/,
+  "ERD must model backup and restore activity records");
+assert.match(dictionary, /### 6\.5 NotificationOutbox/,
+  "Data dictionary must define the notification outbox");
+assert.match(dictionary, /### 6\.6 BackupOperation/,
+  "Data dictionary must define backup operation records");
 
 let checkedPublicOperations = 0;
 for (const [path, pathItem] of Object.entries(spec.paths)) {
