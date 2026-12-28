@@ -48,7 +48,9 @@ erDiagram
     INQUIRY o|--o{ INQUIRY_ATTACHMENT : binds_after_submission
     INQUIRY ||--o{ INQUIRY_MATERIAL : selects
     MATERIAL ||--o{ INQUIRY_MATERIAL : referenced_by
-    INQUIRY ||--o{ NOTIFICATION_ATTEMPT : notifies
+    INQUIRY ||--o{ NOTIFICATION_OUTBOX : queues
+    NOTIFICATION_OUTBOX ||--o{ NOTIFICATION_ATTEMPT : delivery_attempts
+    USER o|--o{ BACKUP_OPERATION : initiates
 
     USER {
       id identifier
@@ -242,6 +244,32 @@ erDiagram
       channel string
       delivery_state string
       attempted_at datetime
+    }
+    NOTIFICATION_OUTBOX {
+      id identifier
+      inquiry_id identifier
+      event_type string
+      deduplication_key string
+      delivery_state enum
+      created_at datetime
+      available_at datetime
+      delivered_at nullable_datetime
+    }
+    BACKUP_OPERATION {
+      id identifier
+      operation_type enum
+      actor_user_id nullable_identifier
+      service_identity nullable_string
+      source_environment string
+      target_environment string
+      operation_state enum
+      schema_version string
+      application_version string
+      manifest_reference private_ref
+      started_at datetime
+      completed_at nullable_datetime
+      integrity_result enum
+      correlation_id string
     }
 ```
 
