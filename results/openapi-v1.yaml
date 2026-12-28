@@ -1973,7 +1973,7 @@ components:
       additionalProperties: false
     InquiryCreate:
       type: object
-      required: [name, phone, service_id, city_or_address, preferred_contact_method]
+      required: [name, phone, service_id, city_or_address, preferred_contact_method, consent]
       properties:
         name:
           type: string
@@ -2002,12 +2002,15 @@ components:
           type: [string, 'null']
         consent:
           type: object
-          description: Privacy notice evidence and exact fields remain OPEN.
+          description: Required acknowledgement of the privacy notice. Exact notice wording, legal basis, evidence retention and privacy workflow remain OPEN for review.
+          required: [accepted, notice_version]
           properties:
             accepted:
               type: boolean
+              const: true
             notice_version:
               type: string
+              minLength: 1
           additionalProperties: false
         material_ids:
           type: array
