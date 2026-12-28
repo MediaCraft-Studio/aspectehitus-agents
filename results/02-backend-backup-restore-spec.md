@@ -105,6 +105,8 @@ Do not log backup contents, plaintext secrets, encryption keys, credentials or u
 
 The Master Spec requires owner-triggered manual backup. Exact roles allowed to view status, download copies, initiate restore drills or authorize production recovery must be approved and represented in the permission model before API implementation. This document does not grant those permissions.
 
+The current OpenAPI contract intentionally defines no backup/restore HTTP routes. The `backup.*` codes are proposed operational permission vocabulary only; they do not imply that a public/admin endpoint, scheduler, storage provider or backup service exists. Whether owner actions are exposed through a protected admin API, hosting control plane or separate operations interface remains OPEN. Any future interface must authenticate the owner, enforce the corresponding permission and record a `BackupOperation`; production restore requires a separately approved incident procedure.
+
 ## 8. Proposed acceptance tests
 
 | ID | Scenario | Expected result |
