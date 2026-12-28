@@ -12,8 +12,7 @@ In iTerm2 tab ASPECTEHITUS:
 ```bash
 cd ~/AI/aspectehitus-agents
 git fetch origin
-git switch site/local-first-v1
-git pull
+git switch -c site/local-first-v1 --track origin/site/local-first-v1  # если локальной ветки ещё нет\n# Если ветка уже существует: git switch site/local-first-v1\ngit pull --ff-only
 cd website
 npm install
 npm run dev
