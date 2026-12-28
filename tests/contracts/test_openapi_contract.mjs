@@ -113,6 +113,56 @@ assert.ok(
   "Unspecified CMS block payload must remain explicitly OPEN, not silently treated as a closed contract"
 );
 
+
+const adminPaths = Object.entries(spec.paths).filter(([path]) => path.startsWith("/api/v1/admin/"));
+const authExemptions = new Set([
+  "POST /api/v1/admin/auth/login",
+  "GET /api/v1/admin/auth/session",
+  "POST /api/v1/admin/auth/logout"
+]);
+let checkedAdminOperations = 0;
+for (const [path, pathItem] of adminPaths) {
+  for (const [method, operation] of Object.entries(pathItem)) {
+    if (!["get", "post", "put", "patch", "delete"].includes(method)) continue;
+    checkedAdminOperations++;
+    const key = `${method.toUpperCase()} ${path}`;
+    assert.ok(Array.isArray(operation.security) && operation.security.length > 0,
+      `Administrative operation must require a session: ${key}`);
+    if (!authExemptions.has(key)) {
+      assert.ok(operation["x-required-permission"],
+        `Administrative operation must declare a permission code: ${key}`);
+    }
+  }
+}
+assert.ok(checkedAdminOperations >= 25, "Expected broad protected administrative operation coverage");
+
+const permissionCodesInMatrix = [...matrix.matchAll(/^\\| ([a-z][a-z0-9._]+) \\|/gm)].map(match => match[1]);
+for (const code of permissionCodesInMatrix) {
+  assert.ok(dictionary.includes(code), `Permission dictionary is missing matrix code ${code}`);
+}
+for (const [path, method, phrase] of [
+  ["/api/v1/admin/page-versions/{versionId}/approve", "post", /AI accounts cannot approve/i],
+  ["/api/v1/admin/page-versions/{versionId}/publish", "post", /AI accounts cannot publish/i],
+  ["/api/v1/admin/publication-approvals", "post", /AI accounts cannot approve publication/i],
+  ["/api/v1/admin/users/{userId}/roles", "put", /AI accounts are always denied/i],
+  ["/api/v1/admin/access/roles/{roleId}/permissions", "put", /AI accounts are denied/i]
+]) {
+  assert.match(spec.paths[path]?.[method]?.description ?? "", phrase,
+    `Critical action lacks explicit AI prohibition: ${method.toUpperCase()} ${path}`);
+}
+assert.ok(spec.paths["/api/v1/admin/page-versions/{versionId}/submit-review"]?.post,
+  "CMS must expose an explicit submit-for-review transition");
+assert.ok(spec.paths["/api/v1/admin/page-versions/{versionId}/approve"]?.post,
+  "CMS must expose an explicit approval transition");
+assert.ok(spec.paths["/api/v1/admin/page-versions/{versionId}/publish"]?.post,
+  "CMS must expose a separate publication transition");
+assert.ok(spec.paths["/api/v1/admin/auth/session"]?.get?.security?.length,
+  "Session profile must be protected");
+assert.ok(spec.paths["/api/v1/admin/auth/logout"]?.post?.security?.length,
+  "Logout must require the current session");
+assert.ok(spec.paths["/api/v1/admin/auth/login"]?.post?.responses?.["429"],
+  "Login contract must expose rate limiting response");
+
 console.log(JSON.stringify({
   status: "PASS",
   openapi: spec.openapi,
@@ -123,5 +173,10 @@ console.log(JSON.stringify({
   securityInvariants: "passed",
   publicDtoAllowlistChecks: "passed",
   privacyAndSessionChecks: "passed",
-  cmsBlockSchema: "explicitly OPEN pending approved block catalog"
+  cmsBlockSchema: "explicitly OPEN pending approved block catalog",
+  adminOperations: checkedAdminOperations,
+  adminPermissionCoverage: "passed",
+  matrixDictionarySync: "passed",
+  criticalAiDenials: "passed",
+  cmsWorkflowTransitions: "passed"
 }, null, 2));
