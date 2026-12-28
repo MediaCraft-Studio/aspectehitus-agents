@@ -300,6 +300,37 @@ assert.ok(spec.paths["/api/v1/admin/inquiries/{inquiryId}"]?.patch,
 assert.ok(spec.paths["/api/v1/public/inquiries"]?.post,
   "Public inquiry creation operation must remain present");
 
+
+// Cross-artifact coverage gates: prose-only operations must not be mistaken for OpenAPI endpoints.
+assert.match(securityReview, /Cross-artifact consistency audit — API routes, permissions and data model/);
+assert.match(securityReview, /narrative API route inventory is broader than the machine-readable OpenAPI contract/i);
+assert.match(securityReview, /Translation resource identity differs between artifacts/i);
+assert.match(securityReview, /only machine-readable proposed API surface/i);
+assert.match(securityReview, /reserved vocabulary only/i);
+for (const deferredPath of [
+  "/api/v1/admin/pages/{id}/archive",
+  "/api/v1/admin/page-versions/{id}/restore",
+  "/api/v1/admin/translations/{id}/submit-review",
+  "/api/v1/admin/media/{id}",
+  "/api/v1/admin/media/{id}/submit-publication",
+  "/api/v1/admin/publication-approvals/{id}/revoke"
+]) {
+  assert.ok(!spec.paths[deferredPath],
+    `Narrative-only route must not be mistaken for a machine-readable endpoint: ${deferredPath}`);
+}
+const openApiPermissionSet = new Set(permissionCodes);
+for (const reservedCode of [
+  "cms.page.archive", "cms.page.restore_version", "media.archive.read",
+  "media.metadata.edit", "media.publication.revoke",
+  "backup.status.read", "backup.create.manual", "backup.download",
+  "backup.restore.test", "system.critical_settings.manage"
+]) {
+  assert.ok(matrix.includes(reservedCode) && dictionary.includes(reservedCode),
+    `Reserved permission vocabulary must remain documented in matrix and dictionary: ${reservedCode}`);
+}
+assert.ok(!openApiPermissionSet.has("media.publication.revoke"),
+  "Revocation permission must not imply a revoke endpoint exists before its route is specified");
+
 console.log(JSON.stringify({
   status: "PASS",
   openapi: spec.openapi,
