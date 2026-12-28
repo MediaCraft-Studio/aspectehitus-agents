@@ -6,6 +6,8 @@ on:
       - "results/openapi-v1.yaml"
       - "results/02-backend-permission-matrix-and-publication-workflow.md"
       - "results/02-backend-data-dictionary.md"
+      - "results/02-backend-data-model-erd.md"
+      - "results/02-backend-inquiry-notification-delivery-spec.md"
       - "results/02-backend-contract-security-review.md"
       - "results/02-backend-auth-publication-test-scenarios.md"
       - "results/02-backend-media-storage-security-spec.md"
