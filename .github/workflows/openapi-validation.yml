@@ -1,0 +1,27 @@
+name: OpenAPI validation
+
+on:
+  pull_request:
+    paths:
+      - "results/openapi-v1.yaml"
+      - ".github/workflows/openapi-validation.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lint:
+    name: Lint OpenAPI 3.1 contract
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22.13.0"
+      - name: Install pinned Redocly CLI
+        run: npm install --global @redocly/cli@2.99.0
+      - name: Validate OpenAPI document
+        run: redocly lint results/openapi-v1.yaml --extends minimal --format github-actions
