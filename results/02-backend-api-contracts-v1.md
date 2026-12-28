@@ -202,11 +202,12 @@
     "accepted": true,
     "notice_version": "form-notice-version"
   },
-  "material_ids": []
+  "material_ids": [],
+  "attachment_ids": ["opaque-upload-id"]
 }
 ```
 
-Обязательные поля DIRECT: `name`, `phone`, `service_id`, `city_or_address`, `preferred_contact_method`. Email, площадь, описание и время обратного звонка необязательны. Фото передаются через отдельный безопасный upload workflow или multipart-контракт, который будет утверждён отдельно. `consent` — поле/правовая формулировка OPEN; не фиксировать текст или юридическое основание без проверки.
+Обязательные поля DIRECT: `name`, `phone`, `service_id`, `city_or_address`, `preferred_contact_method`. Email, площадь, описание и время обратного звонка необязательны. Согласие с политикой конфиденциальности обязательно по Master Spec §9.2; контракт требует явного `accepted: true` и `notice_version`. Точная формулировка уведомления, правовое основание, объём доказательств и срок хранения остаются OPEN и требуют профильной проверки. Фото передаются через отдельный endpoint `POST /api/v1/public/inquiry-attachments`, сохраняются в частном карантине и связываются с заявкой через необязательный `attachment_ids`; URL/путь файла клиенту не выдаётся.
 
 Ответ 201:
 ```json
