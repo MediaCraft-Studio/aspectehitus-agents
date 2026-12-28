@@ -1182,7 +1182,6 @@ paths:
                 $ref: '#/components/schemas/AuditEventListResponse'
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
-  /api/v1/admin/inquiries/{inquiryId}:
     get:
       tags: [Admin Inquiries]
       summary: Get an inquiry
