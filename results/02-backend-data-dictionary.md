@@ -360,16 +360,23 @@
 | cms.page.submit_review | Отправка версии на проверку | PROPOSED |
 | cms.page.approve | Утверждение версии | PROPOSED |
 | cms.page.publish | Публикация/снятие с публикации | PROPOSED |
+| cms.page.archive | Архивирование страницы | PROPOSED; дополнительное право workflow |
+| cms.page.restore_version | Восстановление версии в новый черновик | PROPOSED; без автоматической публикации |
 | inquiry.read | Просмотр заявок в разрешённой области | PROPOSED |
 | inquiry.manage | Обработка заявок и изменение разрешённых полей | PROPOSED |
 | localization.translation.read | Просмотр переводов | PROPOSED |
 | localization.translation.edit | Создание и изменение переводов | PROPOSED |
 | localization.translation.approve | Проверка и утверждение перевода | PROPOSED |
 | localization.translation.publish | Публикация ранее утверждённого перевода | PROPOSED |
+| media.archive.read | Просмотр внутреннего фотоархива в разрешённой области | PROPOSED |
+| media.metadata.edit | Изменение метаданных и привязок медиа | PROPOSED |
 | media.permission.review | Проверка прав на использование медиа | PROPOSED |
+| media.public.read | Публичная выдача только утверждённых материалов | PROPOSED; серверный публичный доступ |
+| media.publication.revoke | Отзыв утверждения публикации | PROPOSED; требуется политика отзыва |
 | media.publication.approve | Утверждение публикации медиа | PROPOSED |
 | media.upload | Загрузка медиа в непубличную зону | PROPOSED |
 | role.assign | Назначение ролей пользователям | PROPOSED |
+| system.critical_settings.manage | Изменение критических системных настроек | PROPOSED; только владелец/явно уполномоченный субъект |
 | user.manage | Управление учётными записями | PROPOSED |
 | user.sessions.revoke | Отзыв активных сессий пользователя | PROPOSED |
 
