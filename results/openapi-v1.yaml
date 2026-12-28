@@ -1127,7 +1127,28 @@ paths:
         '403': {$ref: '#/components/responses/Forbidden'}
         '404': {$ref: '#/components/responses/NotFound'}
         '409': {$ref: '#/components/responses/Conflict'}
-  /api/v1/admin/audit-events:
+    get:
+      tags: [Admin Inquiries]
+      summary: Get an inquiry
+      x-required-permission: inquiry.read
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      security:
+        - AdminSession: []
+      parameters:
+        - $ref: '#/components/parameters/InquiryId'
+      responses:
+        '200':
+          description: Inquiry details for an authorized handler.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminInquiryResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'  /api/v1/admin/audit-events:
     get:
       tags: [Admin Authentication]
       summary: Read audit events
@@ -1157,28 +1178,7 @@ paths:
                 $ref: '#/components/schemas/AuditEventListResponse'
         '401': {$ref: '#/components/responses/Unauthorized'}
         '403': {$ref: '#/components/responses/Forbidden'}
-    get:
-      tags: [Admin Inquiries]
-      summary: Get an inquiry
-      x-required-permission: inquiry.read
-      x-requirement-status: PROPOSED_PERMISSION_CODE
-      security:
-        - AdminSession: []
-      parameters:
-        - $ref: '#/components/parameters/InquiryId'
-      responses:
-        '200':
-          description: Inquiry details for an authorized handler.
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/AdminInquiryResponse'
-        '401':
-          $ref: '#/components/responses/Unauthorized'
-        '403':
-          $ref: '#/components/responses/Forbidden'
-        '404':
-          $ref: '#/components/responses/NotFound'
+
 components:
   securitySchemes:
     AdminSession:
