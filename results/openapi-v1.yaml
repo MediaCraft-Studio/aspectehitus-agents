@@ -1,0 +1,1410 @@
+openapi: 3.1.0
+info:
+  title: Aspectehitus OÜ Website API
+  version: 0.1.0-draft
+  description: |
+    Draft, technology-neutral OpenAPI 3.1 contract for the website V1.
+    Every path, HTTP binding, response code and schema in this file is PROPOSED
+    unless explicitly identified as DIRECT in the source requirements.
+    This file does not describe an implemented or deployed API.
+    OPEN decisions are listed in x-open-decisions.
+  x-project-status: DRAFT
+  x-requirements-source:
+    - config/PROJECT_MASTER_SPEC.md sections 9-12 and 27-30
+    - results/02-backend-api-contracts-v1.md
+    - results/02-backend-permission-matrix-and-publication-workflow.md
+  x-open-decisions:
+    - Backend framework, hosting, database and API runtime.
+    - Final URL conventions, HTTP status policy and error format.
+    - Session transport, cookie settings, CSRF strategy, MFA and session lifetime.
+    - Permission codes, role assignments, delegation and resource scopes.
+    - Locale fallback behavior when a translation is missing.
+    - Pagination limits, rate limits and filtering semantics.
+    - Inquiry idempotency strategy and duplicate-notification policy.
+    - Upload transport, allowlist, file-size limits, malware scanner, storage and CDN.
+    - Consent notice wording, evidence format and retention period.
+    - Email provider, retries and audit retention.
+servers:
+  - url: https://{host}
+    description: Placeholder only; production host is not selected.
+    variables:
+      host:
+        default: example.invalid
+tags:
+  - name: Public Content
+    description: Published, public website content only.
+  - name: Public Inquiries
+    description: Public inquiry submission; no client registration in V1.
+  - name: Admin Authentication
+  - name: Admin CMS
+  - name: Admin Media
+  - name: Admin Inquiries
+paths:
+  /api/v1/public/pages/{slug}:
+    get:
+      tags: [Public Content]
+      summary: Get a published page
+      x-requirement-status: PROPOSED
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Slug'
+        - $ref: '#/components/parameters/Locale'
+      responses:
+        '200':
+          description: Published page for the requested locale.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PagePublicResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/v1/public/services:
+    get:
+      tags: [Public Content]
+      summary: List active public services
+      x-requirement-status: PROPOSED
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Locale'
+      responses:
+        '200':
+          description: Active services and public fields only.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ServiceListResponse'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/v1/public/materials:
+    get:
+      tags: [Public Content]
+      summary: List public materials
+      description: Public material representations must not contain prices or internal commercial fields.
+      x-requirement-status: DIRECT_RULE_PROPOSED_BINDING
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Locale'
+        - name: category
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: q
+          in: query
+          required: false
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Public material list without prices.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaterialListResponse'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/v1/public/materials/{materialId}:
+    get:
+      tags: [Public Content]
+      summary: Get one public material
+      x-requirement-status: PROPOSED
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/MaterialId'
+        - $ref: '#/components/parameters/Locale'
+      responses:
+        '200':
+          description: Public material without price or private documents.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MaterialResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/v1/public/equipment:
+    get:
+      tags: [Public Content]
+      summary: List public equipment cards
+      description: Must not expose internal assignment, location or employee information.
+      x-requirement-status: PROPOSED
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Locale'
+      responses:
+        '200':
+          description: Published equipment cards only.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/EquipmentListResponse'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/v1/public/portfolio:
+    get:
+      tags: [Public Content]
+      summary: List published portfolio projects
+      description: Only projects and media passing rights, consent-if-required, privacy and approval checks may be returned.
+      x-requirement-status: DIRECT_RULE_PROPOSED_BINDING
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Locale'
+        - name: service
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: city
+          in: query
+          required: false
+          schema:
+            type: string
+        - name: type
+          in: query
+          required: false
+          schema:
+            type: string
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Published projects only; private addresses excluded unless permitted.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortfolioListResponse'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/v1/public/portfolio/{projectId}:
+    get:
+      tags: [Public Content]
+      summary: Get a published portfolio project
+      x-requirement-status: DIRECT_RULE_PROPOSED_BINDING
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/ProjectId'
+        - $ref: '#/components/parameters/Locale'
+      responses:
+        '200':
+          description: Published project with currently approved public media.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PortfolioProjectResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/v1/public/articles:
+    get:
+      tags: [Public Content]
+      summary: List published articles
+      x-requirement-status: PROPOSED
+      description: Article entity versus CMS page type remains OPEN.
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Locale'
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Published articles only.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleListResponse'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/v1/public/articles/{slug}:
+    get:
+      tags: [Public Content]
+      summary: Get a published article
+      x-requirement-status: PROPOSED
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Slug'
+        - $ref: '#/components/parameters/Locale'
+      responses:
+        '200':
+          description: Published article.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ArticleResponse'
+        '404':
+          $ref: '#/components/responses/NotFound'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/v1/public/contact:
+    get:
+      tags: [Public Content]
+      summary: Get approved public contact details
+      x-requirement-status: PROPOSED
+      security: []
+      parameters:
+        - $ref: '#/components/parameters/Locale'
+      responses:
+        '200':
+          description: Owner-confirmed public contacts only.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/ContactResponse'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/v1/public/inquiries:
+    post:
+      tags: [Public Inquiries]
+      summary: Submit an inquiry without creating a client account
+      description: |
+        Name, phone, service, city_or_address and preferred_contact_method are required.
+        Email is optional. Missing email must not cause rejection.
+        The server validates fields, phone format, optional email, spam/rate limits
+        and any uploaded files. Personal data must not be sent to unapproved external services.
+      x-requirement-status: DIRECT_RULE_PROPOSED_BINDING
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/InquiryCreate'
+      responses:
+        '201':
+          description: Inquiry saved and assigned a server-generated identifier and timestamp.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InquiryCreatedResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/ServerError'
+  /api/v1/admin/auth/login:
+    post:
+      tags: [Admin Authentication]
+      summary: Start an administrative session
+      x-requirement-status: PROPOSED
+      security: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/LoginRequest'
+      responses:
+        '200':
+          description: Authenticated; session transport is OPEN and must not expose tokens in response JSON.
+          headers:
+            Set-Cookie:
+              description: Placeholder for a secure session cookie if cookie sessions are selected.
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSessionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+  /api/v1/admin/auth/session:
+    get:
+      tags: [Admin Authentication]
+      summary: Get the current administrative session profile
+      x-requirement-status: PROPOSED
+      security:
+        - AdminSession: []
+      responses:
+        '200':
+          description: Minimal profile and effective permissions; no secrets.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminSessionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/admin/auth/logout:
+    post:
+      tags: [Admin Authentication]
+      summary: Revoke the current session
+      x-requirement-status: PROPOSED
+      security:
+        - AdminSession: []
+      responses:
+        '204':
+          description: Current session revoked.
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+  /api/v1/admin/pages:
+    get:
+      tags: [Admin CMS]
+      summary: List pages visible in the caller's scope
+      x-required-permission: cms.page.read
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      security:
+        - AdminSession: []
+      responses:
+        '200':
+          description: Scoped page list.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminPageListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+    post:
+      tags: [Admin CMS]
+      summary: Create a page draft
+      x-required-permission: cms.page.create
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      security:
+        - AdminSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PageDraftCreate'
+      responses:
+        '201':
+          description: Draft created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminPageResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/admin/pages/{pageId}:
+    get:
+      tags: [Admin CMS]
+      summary: Get page and version history within caller scope
+      x-required-permission: cms.page.read
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      security:
+        - AdminSession: []
+      parameters:
+        - $ref: '#/components/parameters/PageId'
+      responses:
+        '200':
+          description: Page and permitted version metadata.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminPageResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+    post:
+      tags: [Admin CMS]
+      summary: Create a new draft version
+      x-required-permission: cms.page.edit
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      security:
+        - AdminSession: []
+      parameters:
+        - $ref: '#/components/parameters/PageId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PageVersionCreate'
+      responses:
+        '201':
+          description: New draft version created.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminPageVersionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/admin/page-versions/{versionId}/submit-review:
+    post:
+      tags: [Admin CMS]
+      summary: Submit a page version for review
+      x-required-permission: cms.page.submit_review
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      security:
+        - AdminSession: []
+      parameters:
+        - $ref: '#/components/parameters/VersionId'
+      responses:
+        '200':
+          description: Version moved to Pending Review.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowActionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/admin/page-versions/{versionId}/approve:
+    post:
+      tags: [Admin CMS]
+      summary: Approve a page version
+      x-required-permission: cms.page.approve
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      description: Approval and publication are distinct actions. AI accounts cannot approve.
+      security:
+        - AdminSession: []
+      parameters:
+        - $ref: '#/components/parameters/VersionId'
+      responses:
+        '200':
+          description: Version moved to Approved.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowActionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/admin/page-versions/{versionId}/publish:
+    post:
+      tags: [Admin CMS]
+      summary: Publish an approved page version
+      x-required-permission: cms.page.publish
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      description: Server verifies current state, scope and publication permission. AI accounts cannot publish.
+      security:
+        - AdminSession: []
+      parameters:
+        - $ref: '#/components/parameters/VersionId'
+      responses:
+        '200':
+          description: Version moved to Published.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/WorkflowActionResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/admin/media/uploads:
+    post:
+      tags: [Admin Media]
+      summary: Upload a file into a private quarantine area
+      x-required-permission: media.upload
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      description: |
+        Upload transport, limits and allowed file types are OPEN.
+        A successful upload is not publication approval. File remains private
+        until technical checks, usage-rights review, client permission if required,
+        privacy review and approval by owner or expressly authorized manager.
+      security:
+        - AdminSession: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+                related_project_id:
+                  type: string
+                  description: Optional logical relation; access scope must be checked.
+      responses:
+        '202':
+          description: Accepted into private processing; not publicly accessible.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/MediaUploadAcceptedResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+  /api/v1/admin/media/{mediaId}/permission-reviews:
+    post:
+      tags: [Admin Media]
+      summary: Record a usage-rights review
+      x-required-permission: media.permission.review
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      security:
+        - AdminSession: []
+      parameters:
+        - $ref: '#/components/parameters/MediaId'
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PermissionReviewCreate'
+      responses:
+        '201':
+          description: Rights review recorded; this alone does not approve publication.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PermissionReviewResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+  /api/v1/admin/publication-approvals:
+    post:
+      tags: [Admin Media]
+      summary: Approve or reject publication of a specific media asset
+      x-required-permission: media.publication.approve
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      description: |
+        Actor identity is taken from the authenticated session, never from request data.
+        Rights verification and client permission-if-required are separate prerequisites.
+        Unknown or unavailable checks fail closed. AI accounts cannot approve publication.
+      security:
+        - AdminSession: []
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/PublicationApprovalCreate'
+      responses:
+        '201':
+          description: Decision recorded. Public visibility is still conditional on all checks.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/PublicationApprovalResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '409':
+          $ref: '#/components/responses/Conflict'
+        '422':
+          $ref: '#/components/responses/ValidationError'
+  /api/v1/admin/inquiries:
+    get:
+      tags: [Admin Inquiries]
+      summary: List inquiries within caller scope
+      x-required-permission: inquiry.read
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      security:
+        - AdminSession: []
+      parameters:
+        - $ref: '#/components/parameters/Cursor'
+      responses:
+        '200':
+          description: Scoped inquiry list; personal data minimized for task.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminInquiryListResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+  /api/v1/admin/inquiries/{inquiryId}:
+    get:
+      tags: [Admin Inquiries]
+      summary: Get an inquiry
+      x-required-permission: inquiry.read
+      x-requirement-status: PROPOSED_PERMISSION_CODE
+      security:
+        - AdminSession: []
+      parameters:
+        - $ref: '#/components/parameters/InquiryId'
+      responses:
+        '200':
+          description: Inquiry details for an authorized handler.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/AdminInquiryResponse'
+        '401':
+          $ref: '#/components/responses/Unauthorized'
+        '403':
+          $ref: '#/components/responses/Forbidden'
+        '404':
+          $ref: '#/components/responses/NotFound'
+components:
+  securitySchemes:
+    AdminSession:
+      type: apiKey
+      in: cookie
+      name: aspectehitus_session
+      description: |
+        PROPOSED placeholder. Cookie/session mechanism, security flags and CSRF
+        protection remain OPEN. Do not treat this name as a deployed cookie.
+  parameters:
+    Locale:
+      name: locale
+      in: query
+      required: false
+      description: RU is the confirmed default; parameter binding is proposed.
+      schema:
+        type: string
+        enum: [ru, et, en]
+        default: ru
+    Slug:
+      name: slug
+      in: path
+      required: true
+      schema:
+        type: string
+    MaterialId:
+      name: materialId
+      in: path
+      required: true
+      schema:
+        type: string
+    ProjectId:
+      name: projectId
+      in: path
+      required: true
+      schema:
+        type: string
+    PageId:
+      name: pageId
+      in: path
+      required: true
+      schema:
+        type: string
+    VersionId:
+      name: versionId
+      in: path
+      required: true
+      schema:
+        type: string
+    MediaId:
+      name: mediaId
+      in: path
+      required: true
+      schema:
+        type: string
+    InquiryId:
+      name: inquiryId
+      in: path
+      required: true
+      schema:
+        type: string
+    Cursor:
+      name: cursor
+      in: query
+      required: false
+      schema:
+        type: string
+  responses:
+    BadRequest:
+      description: Malformed request.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Unauthorized:
+      description: Authentication required or invalid.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Forbidden:
+      description: Authenticated caller lacks permission or resource scope.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    NotFound:
+      description: Resource not found or hidden by access policy.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    Conflict:
+      description: Invalid state transition or version conflict.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    ValidationError:
+      description: Input validation failed.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    RateLimited:
+      description: Request rate limit exceeded.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    PayloadTooLarge:
+      description: File or request exceeds configured limit.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    UnsupportedMediaType:
+      description: File type is not accepted.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+    ServerError:
+      description: Internal error; response must not expose implementation details.
+      content:
+        application/json:
+          schema:
+            $ref: '#/components/schemas/ErrorResponse'
+  schemas:
+    ErrorResponse:
+      type: object
+      required: [error]
+      properties:
+        error:
+          type: object
+          required: [code, message, request_id]
+          properties:
+            code:
+              type: string
+            message:
+              type: string
+            field_errors:
+              type: object
+              additionalProperties:
+                type: array
+                items:
+                  type: string
+            request_id:
+              type: string
+      additionalProperties: false
+    Meta:
+      type: object
+      properties:
+        request_id:
+          type: string
+        next_cursor:
+          type: [string, 'null']
+      additionalProperties: false
+    PublicMedia:
+      type: object
+      required: [url, alt]
+      properties:
+        url:
+          type: string
+          format: uri
+          description: Public derivative URL only; never an internal storage key.
+        alt:
+          type: string
+      additionalProperties: false
+    PageBlock:
+      type: object
+      description: Block payload schema is OPEN and must be constrained by approved block types.
+      required: [type]
+      properties:
+        type:
+          type: string
+        content:
+          type: object
+          additionalProperties: true
+      additionalProperties: false
+    PagePublic:
+      type: object
+      required: [slug, locale, title, blocks]
+      properties:
+        slug:
+          type: string
+        locale:
+          type: string
+          enum: [ru, et, en]
+        title:
+          type: string
+        blocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/PageBlock'
+        published_at:
+          type: string
+          format: date-time
+      additionalProperties: false
+    PagePublicResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          $ref: '#/components/schemas/PagePublic'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      additionalProperties: false
+    ServicePublic:
+      type: object
+      required: [id, slug, title]
+      properties:
+        id:
+          type: string
+        slug:
+          type: string
+        title:
+          type: string
+        summary:
+          type: [string, 'null']
+        description:
+          type: [string, 'null']
+        media:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicMedia'
+      additionalProperties: false
+    ServiceListResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ServicePublic'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      additionalProperties: false
+    MaterialAttribute:
+      type: object
+      required: [key, value]
+      properties:
+        key:
+          type: string
+        value:
+          type: string
+        unit:
+          type: [string, 'null']
+      additionalProperties: false
+    MaterialPublic:
+      type: object
+      required: [id, title, attributes, documents, media]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        manufacturer:
+          type: [string, 'null']
+        collection:
+          type: [string, 'null']
+        model:
+          type: [string, 'null']
+        attributes:
+          type: array
+          items:
+            $ref: '#/components/schemas/MaterialAttribute'
+        documents:
+          type: array
+          items:
+            type: object
+            required: [title, url]
+            properties:
+              title:
+                type: string
+              url:
+                type: string
+                format: uri
+            additionalProperties: false
+        media:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicMedia'
+      additionalProperties: false
+    MaterialListResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/MaterialPublic'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      additionalProperties: false
+    MaterialResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          $ref: '#/components/schemas/MaterialPublic'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      additionalProperties: false
+    EquipmentPublic:
+      type: object
+      required: [id, title]
+      properties:
+        id:
+          type: string
+        title:
+          type: string
+        description:
+          type: [string, 'null']
+        media:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicMedia'
+      additionalProperties: false
+    EquipmentListResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/EquipmentPublic'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      additionalProperties: false
+    PortfolioProjectPublic:
+      type: object
+      required: [id, work_type, city, media]
+      properties:
+        id:
+          type: string
+        work_type:
+          type: string
+        city:
+          type: string
+        description:
+          type: [string, 'null']
+        materials:
+          type: array
+          items:
+            type: string
+        area:
+          type: [number, 'null']
+          minimum: 0
+          description: Present only when known and approved for publication.
+        media:
+          type: array
+          items:
+            $ref: '#/components/schemas/PublicMedia'
+      additionalProperties: false
+    PortfolioListResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/PortfolioProjectPublic'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      additionalProperties: false
+    PortfolioProjectResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          $ref: '#/components/schemas/PortfolioProjectPublic'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      additionalProperties: false
+    ArticlePublic:
+      type: object
+      required: [slug, title]
+      properties:
+        slug:
+          type: string
+        title:
+          type: string
+        excerpt:
+          type: [string, 'null']
+        published_at:
+          type: string
+          format: date-time
+      additionalProperties: false
+    ArticleListResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/ArticlePublic'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      additionalProperties: false
+    ArticleResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          $ref: '#/components/schemas/ArticlePublic'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      additionalProperties: false
+    ContactResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          additionalProperties: true
+          description: Owner-confirmed public contacts only; field set OPEN.
+        meta:
+          $ref: '#/components/schemas/Meta'
+      additionalProperties: false
+    InquiryCreate:
+      type: object
+      required: [name, phone, service_id, city_or_address, preferred_contact_method]
+      properties:
+        name:
+          type: string
+          minLength: 1
+        phone:
+          type: string
+          minLength: 1
+          description: Server validates phone format.
+        email:
+          type: [string, 'null']
+          format: email
+        service_id:
+          type: string
+        city_or_address:
+          type: string
+          minLength: 1
+        preferred_contact_method:
+          type: string
+          minLength: 1
+        area:
+          type: [number, 'null']
+          minimum: 0
+        description:
+          type: [string, 'null']
+        callback_time:
+          type: [string, 'null']
+        consent:
+          type: object
+          description: Privacy notice evidence and exact fields remain OPEN.
+          properties:
+            accepted:
+              type: boolean
+            notice_version:
+              type: string
+          additionalProperties: false
+        material_ids:
+          type: array
+          items:
+            type: string
+      additionalProperties: false
+    InquiryCreated:
+      type: object
+      required: [id, status, created_at]
+      properties:
+        id:
+          type: string
+        status:
+          type: string
+          const: received
+        created_at:
+          type: string
+          format: date-time
+      additionalProperties: false
+    InquiryCreatedResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          $ref: '#/components/schemas/InquiryCreated'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      additionalProperties: false
+    LoginRequest:
+      type: object
+      required: [login_identifier, password]
+      properties:
+        login_identifier:
+          type: string
+        password:
+          type: string
+          format: password
+      additionalProperties: false
+    AdminSession:
+      type: object
+      required: [user_id, permissions]
+      properties:
+        user_id:
+          type: string
+        permissions:
+          type: array
+          items:
+            type: string
+      additionalProperties: false
+    AdminSessionResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          $ref: '#/components/schemas/AdminSession'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      additionalProperties: false
+    PageDraftCreate:
+      type: object
+      required: [slug, page_type, locale, title]
+      properties:
+        slug:
+          type: string
+        page_type:
+          type: string
+        locale:
+          type: string
+          enum: [ru, et, en]
+        title:
+          type: string
+        blocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/PageBlock'
+      additionalProperties: false
+    PageVersionCreate:
+      type: object
+      required: [expected_version, title, blocks]
+      properties:
+        expected_version:
+          type: integer
+          minimum: 1
+        title:
+          type: string
+        blocks:
+          type: array
+          items:
+            $ref: '#/components/schemas/PageBlock'
+        change_note:
+          type: [string, 'null']
+      additionalProperties: false
+    AdminPage:
+      type: object
+      required: [id, slug, state]
+      properties:
+        id:
+          type: string
+        slug:
+          type: string
+        state:
+          type: string
+          enum: [Draft, Pending Review, Approved, Published, Archived]
+        versions:
+          type: array
+          items:
+            type: object
+            additionalProperties: true
+      additionalProperties: false
+    AdminPageListResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminPage'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      additionalProperties: false
+    AdminPageResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          $ref: '#/components/schemas/AdminPage'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      additionalProperties: false
+    AdminPageVersionResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          required: [id, state]
+          properties:
+            id:
+              type: string
+            state:
+              type: string
+              enum: [Draft, Pending Review, Approved, Published, Archived]
+          additionalProperties: false
+        meta:
+          $ref: '#/components/schemas/Meta'
+      additionalProperties: false
+    WorkflowActionResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          required: [id, state]
+          properties:
+            id:
+              type: string
+            state:
+              type: string
+              enum: [Draft, Pending Review, Approved, Published, Archived]
+          additionalProperties: false
+        meta:
+          $ref: '#/components/schemas/Meta'
+      additionalProperties: false
+    MediaUploadAcceptedResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          required: [media_id, technical_state, public]
+          properties:
+            media_id:
+              type: string
+            technical_state:
+              type: string
+              enum: [received, scanning, safe, rejected]
+            public:
+              type: boolean
+              const: false
+          additionalProperties: false
+        meta:
+          $ref: '#/components/schemas/Meta'
+      additionalProperties: false
+    PermissionReviewCreate:
+      type: object
+      required: [review_state]
+      properties:
+        review_state:
+          type: string
+          enum: [verified, denied, pending_review]
+        evidence_reference:
+          type: [string, 'null']
+          description: Reference to protected evidence; do not expose evidence contents publicly.
+        notes:
+          type: [string, 'null']
+      additionalProperties: false
+    PermissionReviewResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          required: [id, review_state]
+          properties:
+            id:
+              type: string
+            review_state:
+              type: string
+              enum: [verified, denied, pending_review]
+          additionalProperties: false
+        meta:
+          $ref: '#/components/schemas/Meta'
+      additionalProperties: false
+    PublicationApprovalCreate:
+      type: object
+      required: [media_asset_id, decision]
+      properties:
+        media_asset_id:
+          type: string
+        portfolio_project_id:
+          type: [string, 'null']
+        decision:
+          type: string
+          enum: [approved, rejected]
+        rationale:
+          type: [string, 'null']
+      additionalProperties: false
+    PublicationApprovalResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: object
+          required: [id, decision, decided_at]
+          properties:
+            id:
+              type: string
+            decision:
+              type: string
+              enum: [approved, rejected]
+            decided_at:
+              type: string
+              format: date-time
+          additionalProperties: false
+        meta:
+          $ref: '#/components/schemas/Meta'
+      additionalProperties: false
+    AdminInquiry:
+      type: object
+      required: [id, name, phone, service_id, created_at]
+      properties:
+        id:
+          type: string
+        name:
+          type: string
+        phone:
+          type: string
+        email:
+          type: [string, 'null']
+          format: email
+        service_id:
+          type: string
+        city_or_address:
+          type: string
+        preferred_contact_method:
+          type: string
+        status:
+          type: string
+        created_at:
+          type: string
+          format: date-time
+      additionalProperties: false
+    AdminInquiryListResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          type: array
+          items:
+            $ref: '#/components/schemas/AdminInquiry'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      additionalProperties: false
+    AdminInquiryResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          $ref: '#/components/schemas/AdminInquiry'
+        meta:
+          $ref: '#/components/schemas/Meta'
+      additionalProperties: false
