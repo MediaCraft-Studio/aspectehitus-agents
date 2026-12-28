@@ -311,6 +311,43 @@
 
 Ошибка email-доставки не должна удалять сохранённую заявку. Секреты поставщика не сохраняются в этой сущности.
 
+### 6.5 NotificationOutbox
+
+Транзакционная очередь событий уведомлений. Запись создаётся атомарно с заявкой; внешний email отправляется отдельным worker-процессом.
+
+| Поле | Смысл | Обязательность | Статус |
+|---|---|---:|---|
+| id | серверный ID события | да | PROPOSED |
+| inquiry_id | заявка-источник | да | PROPOSED |
+| event_type | тип события, например inquiry.created | да | PROPOSED |
+| deduplication_key | ключ предотвращения повторного создания события | да | PROPOSED |
+| delivery_state | pending, processing, delivered, retryable_failure, permanent_failure; enum требует утверждения | да | PROPOSED |
+| created_at | время постановки в очередь | да | PROPOSED |
+| available_at | не ранее какого времени разрешена следующая попытка | да | PROPOSED |
+| delivered_at | время успешного принятия провайдером | нет | PROPOSED |
+
+Уникальность события и стратегия конкурентного захвата, повторов и dead-letter остаются OPEN и зависят от выбранной БД/очереди. Не обещать exactly-once доставку. Запись outbox хранит минимум данных и не содержит секретов провайдера.
+
+### 6.6 BackupOperation
+
+Журнал операций резервного копирования и восстановления. Сущность отражает историю выполнения, но сама по себе не хранит резервные данные, ключи шифрования или публично доступные ссылки.
+
+| Поле | Смысл | Обязательность | Статус |
+|---|---|---:|---|
+| id | ID операции | да | PROPOSED |
+| operation_type | scheduled, pre_update, owner_requested, restore_test; точный enum OPEN | да | PROPOSED |
+| actor_user_id | пользователь-инициатор, если операция запущена человеком | нет | PROPOSED |
+| service_identity | безопасный идентификатор системного инициатора, если применимо | нет | PROPOSED |
+| source_environment / target_environment | среды-источник и цель | да | PROPOSED |
+| operation_state | queued, running, succeeded, failed; точный enum OPEN | да | PROPOSED |
+| schema_version / application_version | версии схемы и приложения | да | PROPOSED |
+| manifest_reference | приватная ссылка на манифест без выдачи клиенту | да | PROPOSED |
+| started_at / completed_at | время начала и завершения | да / нет | PROPOSED |
+| integrity_result | результат проверки целостности/восстановления | да | PROPOSED |
+| correlation_id | идентификатор трассировки | нет | PROPOSED |
+
+Не хранить содержимое backup, пароли, токены, ключи, credentials или избыточные персональные данные в записи журнала. Политика доступа, retention и физическое хранение манифеста остаются OPEN; права backup.* — предлагаемые и не означают наличие API или реализации.
+
 ## 7. Общие правила качества и безопасности
 
 1. Сервер генерирует ID и timestamp заявки.
