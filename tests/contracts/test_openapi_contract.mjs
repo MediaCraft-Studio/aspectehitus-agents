@@ -8,6 +8,7 @@ const dictionary = await readFile("results/02-backend-data-dictionary.md", "utf8
 const erd = await readFile("results/02-backend-data-model-erd.md", "utf8");
 const backupSpec = await readFile("results/02-backend-backup-restore-spec.md", "utf8");
 const coreSpec = await readFile("results/02-backend-database-api-spec.md", "utf8");
+const securityReview = await readFile("results/02-backend-contract-security-review.md", "utf8");
 const spec = YAML.parse(apiText, { uniqueKeys: true });
 
 assert.equal(spec.openapi, "3.1.0", "OpenAPI version must be 3.1.0");
@@ -279,6 +280,25 @@ assert.ok(spec.paths["/api/v1/admin/auth/logout"]?.post?.security?.length,
   "Logout must require the current session");
 assert.ok(spec.paths["/api/v1/admin/auth/login"]?.post?.responses?.["429"],
   "Login contract must expose rate limiting response");
+
+// Concurrency/integrity audit documentation gates. These are specification checks, not runtime race tests.
+assert.match(securityReview, /Concurrency and integrity audit — contract-level findings/);
+assert.match(securityReview, /compare-and-write is atomic/i);
+assert.match(securityReview, /Inquiry attachment binding needs an explicit atomicity boundary/i);
+assert.match(securityReview, /Outbox worker concurrency is not specified/i);
+assert.match(securityReview, /Inquiry updates lack an explicit lost-update guard/i);
+assert.match(securityReview, /at most one succeeds/i);
+assert.match(securityReview, /Static CI can only guard that these requirements remain documented/i);
+assert.ok(spec.paths["/api/v1/admin/page-versions/{versionId}/approve"]?.post?.responses?.["409"],
+  "CMS approval must expose a conflict response");
+assert.ok(spec.paths["/api/v1/admin/page-versions/{versionId}/publish"]?.post?.responses?.["409"],
+  "CMS publication must expose a conflict response");
+assert.ok(spec.paths["/api/v1/admin/publication-approvals"]?.post?.responses?.["409"],
+  "Media publication decisions must expose a conflict response");
+assert.ok(spec.paths["/api/v1/admin/inquiries/{inquiryId}"]?.patch,
+  "Admin inquiry update operation must remain present");
+assert.ok(spec.paths["/api/v1/public/inquiries"]?.post,
+  "Public inquiry creation operation must remain present");
 
 console.log(JSON.stringify({
   status: "PASS",
