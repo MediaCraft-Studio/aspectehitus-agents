@@ -2,7 +2,15 @@ import Link from "next/link";
 import {notFound} from "next/navigation";
 import {content,isLocale,locales} from "@/lib/content";
 import {serviceSlugs} from "@/lib/service-content";
+import type {Metadata} from "next";
 export function generateStaticParams(){return locales.map(locale=>({locale}))}
+export async function generateMetadata({params}:{params:Promise<{locale:string}>}):Promise<Metadata>{
+ const {locale}=await params;
+ if(!isLocale(locale))return {};
+ const descriptions={ru:"Укладка тротуарной плитки, бордюры, асфальтирование и благоустройство в Эстонии.",et:"Sillutiskivide paigaldus, äärekivid, asfalteerimine ja heakorratööd Eestis.",en:"Paving, kerb installation, asphalt works and landscaping in Estonia."};
+ const titles={ru:"Aspectehitus OÜ — строительство и благоустройство",et:"Aspectehitus OÜ — ehitus ja heakorratööd",en:"Aspectehitus OÜ — construction and landscaping"};
+ return {title:titles[locale],description:descriptions[locale]};
+}
 export default async function Page({params}:{params:Promise<{locale:string}>}){
  const {locale}=await params;if(!isLocale(locale))notFound();const t=content[locale];
  return <main>
