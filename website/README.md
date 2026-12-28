@@ -3,7 +3,7 @@
 The website is developed and tested on the iMac first. No public hosting is configured.
 
 ## Requirements
-- Node.js 22 LTS or a compatible supported Node.js release (Intel macOS x64)
+- Node.js 22 LTS (Intel macOS x64)
 - npm, included with Node.js
 
 ## Run locally
@@ -24,6 +24,14 @@ Open http://127.0.0.1:3000/ru
 Languages: /ru, /et, /en.
 
 ## Current scope
-Responsive multilingual homepage, service overview, materials introduction without public prices, company section, portfolio placeholder, equipment overview and inquiry form interface. The inquiry form is not yet connected to a backend. Hosting and deployment are intentionally deferred until local development and testing are complete.
+- Multilingual responsive homepage and service overview.
+- Separate localized detail pages for paving, kerbs, asphalt, base preparation, landscaping and winter maintenance.
+- Materials introduction without public prices.
+- Company, equipment, portfolio preview and inquiry form interface.
+- The inquiry form is not yet connected to a backend.
+- Real project photos are not included yet; portfolio publication must wait for verified rights and approval.
+- GitHub Actions builds the website on pushes to this branch and on pull requests.
+
+Hosting and deployment are intentionally deferred until local development and testing are complete.
 
 Do not invent company history, certifications, guarantees, metrics or testimonials. Publish only approved photos. Keep secrets out of source control.
