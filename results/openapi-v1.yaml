@@ -260,7 +260,7 @@ paths:
       summary: Upload an optional inquiry attachment into private quarantine
       description: |
         Anonymous upload is permitted only for an inquiry attachment and is subject
-        to strict abuse controls. The file is stored privately and is not a media
+        to strict abuse controls. The file is stored in a private quarantine area and is not a media
         archive asset or public portfolio candidate. The response exposes only an
         opaque attachment identifier, never a URL or storage key. The identifier
         is short-lived and single-use when bound to an inquiry; exact expiry,
