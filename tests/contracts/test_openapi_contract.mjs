@@ -105,6 +105,15 @@ assert.ok(!properties("PublicationApprovalResponse").some(key => /actor|decided_
 assert.ok(required("InquiryCreate").includes("phone"), "Inquiry phone must be required");
 assert.ok(!required("InquiryCreate").includes("email"), "Inquiry email must remain optional");
 assert.ok(properties("InquiryCreate").includes("email"), "Inquiry email field must remain available");
+assert.ok(properties("InquiryCreate").includes("attachment_ids"), "Inquiry may reference optional private attachments");
+assert.ok(!required("InquiryCreate").includes("attachment_ids"), "Inquiry attachments must remain optional");
+const inquiryAttachmentUpload = spec.paths["/api/v1/public/inquiry-attachments"]?.post;
+assert.ok(inquiryAttachmentUpload, "Public inquiry attachment upload route must exist");
+assert.deepEqual(inquiryAttachmentUpload.security, [], "Inquiry attachment upload is a public form operation");
+assert.match(inquiryAttachmentUpload.description, /private.*quarantine/i, "Inquiry attachments must enter private quarantine");
+assert.match(inquiryAttachmentUpload.description, /never a URL or storage key/i, "Inquiry upload response must not expose storage location");
+assert.deepEqual(properties("InquiryAttachmentUploadAccepted"), ["attachment_id", "status"],
+  "Inquiry attachment acceptance must expose only an opaque ID and state");
 assert.ok(!properties("AdminSession").some(key => /password|token|secret|credential/i.test(key)),
   "Session profile must not expose credentials or secrets");
 assert.ok(
