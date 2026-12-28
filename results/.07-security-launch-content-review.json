@@ -1,0 +1,44 @@
+{
+  "schema_version": 1,
+  "record_type": "CONTENT_REVIEW_ACCEPTANCE",
+  "project": "Aspectehitus OÜ",
+  "subtask": "7.6",
+  "recorded_at_utc": "2026-12-27T23:14:52.445120+00:00",
+  "document": {
+    "path": "results/07-security-launch.md",
+    "sha256": "efb1bd86f8a1fb427826d1a696615252c8c43157b2fc2d5cda26930da1d6c530",
+    "status": "FULL_DRAFT_AWAITING_OWNER_REVIEW"
+  },
+  "content_review": {
+    "status": "ACCEPTED",
+    "result": "Содержательная проверка документа завершена успешно.",
+    "scope": [
+      "Документ проверен полностью, включая Parts 01–08.",
+      "Проверены итоговый перечень групп A/B, статусы и заключительные разделы."
+    ],
+    "last_clarification": {
+      "part": "06",
+      "scenario": 3,
+      "requirement": "Проверить формат email, если поле заполнено; отсутствие email не должно приводить к отклонению заявки.",
+      "master_spec_sections": [
+        "9.2",
+        "9.5"
+      ],
+      "consistency": "Соответствует §9.5 (проверка email, если он заполнен) и §9.2 (заявка не отклоняется только из-за отсутствия email)."
+    }
+  },
+  "technical_tests": {
+    "status": "NOT_CONFIRMED_BY_CONTENT_REVIEW",
+    "note": "Эта запись не подтверждает фактическое выполнение технических тестов."
+  },
+  "production_readiness": {
+    "status": "NOT_CONFIRMED",
+    "claim_ready": false
+  },
+  "owner_decision": "OPEN",
+  "public_launch_permission": {
+    "status": "ABSENT",
+    "granted": false
+  },
+  "technical_completion_claimed": false
+}

@@ -1,0 +1,181 @@
+{
+  "schema_version": 1,
+  "project": "Aspectehitus OÜ",
+  "task": "7.6",
+  "registry_policy": {
+    "reuse_passed_tests": true,
+    "invalidate_on_dependency_hash_change": true,
+    "require_evidence_for_pass": true,
+    "unknown_status_is_not_pass": true
+  },
+  "baseline_sha256": {
+    "run_stage7_subtask_76.py": "7d5738012738669c352b4d0eff79d8b3f145ba74abefb64d02cc988c6cb4c4a5",
+    "agents/coordinator_v2.py": "c8c7f88e53439fa2cc76e1dd71e680cce45950ad558270df0a058e8a97a74c0d",
+    "run_stage7_subtask.py": "4716490638c53ce73dc522744d4c3b436cb0b80c3e0cf2247382782ad4e1fa24",
+    "config/stage7_subtasks.json": "84b0f98d3e2fbf3473efe84511178e500290b4f4820bb640c8dd087a105e8f69",
+    "config/PROJECT_MASTER_SPEC.md": "cab6a528dd393fced4059ab5eccb6bc460de6f96a8465415c940e094133a6881"
+  },
+  "checks": [
+    {
+      "id": "P01",
+      "name": "Синтаксис генератора",
+      "status": "PASSED",
+      "evidence": "Успешный py_compile, вывод пользователя.",
+      "dependencies": [
+        "run_stage7_subtask_76.py"
+      ]
+    },
+    {
+      "id": "P02",
+      "name": "Конфигурация 7.6",
+      "status": "PASSED",
+      "evidence": "Конфигурация 7.6: OK.",
+      "dependencies": [
+        "config/stage7_subtasks.json"
+      ]
+    },
+    {
+      "id": "P03",
+      "name": "Наличие 32 разделов Master Spec",
+      "status": "PASSED",
+      "evidence": "Master Spec: 32 разделов.",
+      "dependencies": [
+        "config/PROJECT_MASTER_SPEC.md"
+      ]
+    },
+    {
+      "id": "P04",
+      "name": "Наличие восьми частей",
+      "status": "PASSED",
+      "evidence": "Успешный вывод --list с восемью частями.",
+      "dependencies": [
+        "run_stage7_subtask_76.py"
+      ]
+    },
+    {
+      "id": "P05",
+      "name": "Проверка контекста восьми частей",
+      "status": "PASSED",
+      "evidence": "Все восемь частей помещаются в контекст; AI Server не вызывался.",
+      "dependencies": [
+        "run_stage7_subtask_76.py",
+        "agents/coordinator_v2.py",
+        "run_stage7_subtask.py",
+        "config/PROJECT_MASTER_SPEC.md"
+      ]
+    },
+    {
+      "id": "R01",
+      "name": "Строгая проверка статусов сценариев",
+      "status": "NOT_RUN",
+      "dependencies": [
+        "run_stage7_subtask_76.py"
+      ]
+    },
+    {
+      "id": "R02",
+      "name": "Проверка доказательств TEST_EXECUTED и VERIFIED",
+      "status": "NOT_RUN",
+      "dependencies": [
+        "run_stage7_subtask_76.py"
+      ]
+    },
+    {
+      "id": "R03",
+      "name": "Проверка маркера завершения и неполного ответа",
+      "status": "PARTIAL",
+      "dependencies": [
+        "run_stage7_subtask_76.py"
+      ],
+      "evidence": "Проверены маркер завершения, отсутствие маркера и текст после маркера. Обработка маркера неполного ответа ещё не проверена.",
+      "last_run": "2026-12-27T16:56:32.630458+00:00"
+    },
+    {
+      "id": "R04",
+      "name": "Проверка всех восьми частей mock-ответами",
+      "status": "NOT_RUN",
+      "dependencies": [
+        "run_stage7_subtask_76.py"
+      ]
+    },
+    {
+      "id": "R05",
+      "name": "Защита итогового документа от перезаписи",
+      "status": "PASSED",
+      "dependencies": [
+        "run_stage7_subtask_76.py"
+      ],
+      "evidence": "test_atomic_output_does_not_overwrite: исходный документ сохранён без изменений.",
+      "last_run": "2026-12-27T16:56:32.630682+00:00"
+    },
+    {
+      "id": "R06",
+      "name": "Атомарное сохранение checkpoint",
+      "status": "PASSED",
+      "dependencies": [
+        "run_stage7_subtask_76.py"
+      ],
+      "evidence": "test_checkpoint_round_trip: успешное сохранение и восстановление данных checkpoint. Проверка отказа при сбое записи ещё требуется.",
+      "last_run": "2026-12-27T16:56:32.630686+00:00"
+    },
+    {
+      "id": "R07",
+      "name": "Восстановление и отклонение повреждённого checkpoint",
+      "status": "PASSED",
+      "dependencies": [
+        "run_stage7_subtask_76.py"
+      ],
+      "evidence": "Проверены несовпадающий fingerprint и повреждённый JSON; checkpoint сохранён.",
+      "last_run": "2026-12-27T16:56:32.630689+00:00"
+    },
+    {
+      "id": "R08",
+      "name": "Fingerprint при изменении исходного кода",
+      "status": "NOT_RUN",
+      "dependencies": [
+        "run_stage7_subtask_76.py",
+        "config/stage7_subtasks.json",
+        "config/PROJECT_MASTER_SPEC.md"
+      ]
+    },
+    {
+      "id": "R09",
+      "name": "Восстановление MAX_TOKENS после запроса",
+      "status": "PASSED",
+      "dependencies": [
+        "agents/coordinator_v2.py"
+      ],
+      "evidence": "MAX_TOKENS восстановлен после успешного запроса и искусственной ошибки.",
+      "last_run": "2026-12-27T16:56:32.630692+00:00"
+    },
+    {
+      "id": "R10",
+      "name": "Отсутствие сетевых запросов в mock-тестах",
+      "status": "NOT_RUN",
+      "dependencies": [
+        "tests/test_stage7_subtask_76.py"
+      ]
+    }
+  ],
+  "last_updated": "2026-12-27T16:56:32.630699+00:00",
+  "test_runs": [
+    {
+      "suite": "tests/test_stage7_subtask_76.py",
+      "tests_passed": 11,
+      "tests_failed": 0,
+      "result": "PASSED",
+      "timestamp": "2026-12-27T16:56:32.630696+00:00",
+      "network": "Не использовался; запросы к AI Server не выполнялись."
+    }
+  ],
+  "baseline_corrections": [
+    {
+      "file": "config/PROJECT_MASTER_SPEC.md",
+      "previous_hash": "cab6a528dd393fced4059ab5eccb6dc460de6f96a8465415c940e094133a6881",
+      "corrected_hash": "cab6a528dd393fced4059ab5eccb6bc460de6f96a8465415c940e094133a6881",
+      "reason": "Исправлена опечатка в первоначально записанном контрольном SHA-256. Содержимое Master Spec не изменялось.",
+      "verification": "Фактический SHA-256 сверён; разделы 4, 27, 28, 29 и 30 прочитаны и проверены.",
+      "date": "2026-12-27T17:12:30.590638+00:00"
+    }
+  ]
+}

@@ -1,0 +1,42 @@
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+
+# Secrets and environment
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+secrets/
+credentials/
+
+# Local models and large runtime files
+*.gguf
+*.gguf.part
+models/
+logs/
+*.log
+
+# macOS and editors
+.DS_Store
+.idea/
+.vscode/
+
+# Temporary work and backup files
+*.bak
+*.backup-*
+*.staging
+*.work.py
+*.before-*
+*.pre-*
+
+# Local history and editor backups
+*.save
+memory/*.jsonl
