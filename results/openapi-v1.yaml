@@ -47,31 +47,6 @@ paths:
       x-requirement-status: PROPOSED
       security: []
       parameters:
-    UserId:
-      name: userId
-      in: path
-      required: true
-      schema: {type: string}
-    RoleId:
-      name: roleId
-      in: path
-      required: true
-      schema: {type: string}
-    TranslationId:
-      name: translationId
-      in: path
-      required: true
-      schema: {type: string}
-    ServiceId:
-      name: serviceId
-      in: path
-      required: true
-      schema: {type: string}
-    EquipmentId:
-      name: equipmentId
-      in: path
-      required: true
-      schema: {type: string}
         - $ref: '#/components/parameters/Slug'
         - $ref: '#/components/parameters/Locale'
       responses:
@@ -1214,6 +1189,31 @@ components:
         PROPOSED placeholder. Cookie/session mechanism, security flags and CSRF
         protection remain OPEN. Do not treat this name as a deployed cookie.
   parameters:
+    UserId:
+      name: userId
+      in: path
+      required: true
+      schema: {type: string}
+    RoleId:
+      name: roleId
+      in: path
+      required: true
+      schema: {type: string}
+    TranslationId:
+      name: translationId
+      in: path
+      required: true
+      schema: {type: string}
+    ServiceId:
+      name: serviceId
+      in: path
+      required: true
+      schema: {type: string}
+    EquipmentId:
+      name: equipmentId
+      in: path
+      required: true
+      schema: {type: string}
     Locale:
       name: locale
       in: query
