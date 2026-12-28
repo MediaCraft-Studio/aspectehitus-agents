@@ -1,6 +1,7 @@
 import Link from "next/link";
 import {notFound} from "next/navigation";
 import {content,isLocale,locales} from "@/lib/content";
+import {serviceSlugs} from "@/lib/service-content";
 export function generateStaticParams(){return locales.map(locale=>({locale}))}
 export default async function Page({params}:{params:Promise<{locale:string}>}){
  const {locale}=await params;if(!isLocale(locale))notFound();const t=content[locale];
@@ -9,7 +10,7 @@ export default async function Page({params}:{params:Promise<{locale:string}>}){
  <nav>{t.nav.map((x,i)=><a key={x} href={["#services","#materials","#portfolio","#equipment","#about","#contact"][i]}>{x}</a>)}</nav>
  <div className="right"><div className="langs">{locales.map(l=><Link className={locale===l?"active":""} key={l} href={`/${l}`}>{l.toUpperCase()}</Link>)}</div><a className="small-cta" href="#contact">{t.cta} ↗</a></div></header>
  <section className="hero"><div className="grid"/><div className="hero-inner"><p className="eyebrow">— {t.eyebrow}</p><h1>{t.title}</h1><p className="lead">{t.intro}</p><div className="actions"><a className="button" href="#contact">{t.cta} ↗</a><a href="#services" className="more">{t.more} ↓</a></div></div><div className="hero-orb"/><div className="hero-foot"><span>01 / 03</span><span>ASPECTEHITUS OÜ</span><span>ESTONIA</span></div></section>
- <section className="section" id="services"><div className="section-top"><div><p className="eyebrow dark">— {t.services}</p><h2>{t.servicesTitle}</h2></div><p className="muted">ASPECTEHITUS OÜ · ESTONIA</p></div><div className="cards">{t.list.map(([n,title,desc],i)=><article className={i<2?"service featured":"service"} key={n}><span>{n}</span><div><h3>{title}</h3><p>{desc}</p></div><b>↗</b></article>)}</div></section>
+ <section className="section" id="services"><div className="section-top"><div><p className="eyebrow dark">— {t.services}</p><h2>{t.servicesTitle}</h2></div><p className="muted">ASPECTEHITUS OÜ · ESTONIA</p></div><div className="cards">{t.list.map(([n,title,desc],i)=><Link className={i<2?"service featured":"service"} key={n} href={`/${locale}/services/${serviceSlugs[i]}`}><span>{n}</span><div><h3>{title}</h3><p>{desc}</p></div><b>↗</b></Link>)}</div></section>
  <section className="materials section" id="materials"><div><p className="eyebrow dark">— {t.materials}</p><h2>{t.materialsTitle}</h2><p>{t.materialsText}</p><a className="button" href="#contact">{t.cta} ↗</a></div><div className="materials-note"><span>ASPECTEHITUS OÜ</span><b>{t.materialsNote}</b></div></section>
  <section className="about section" id="about"><div className="visual"><span>BUILT ON SOLID GROUND</span><b>A<span>.</span></b></div><div><p className="eyebrow">— ASPECTEHITUS OÜ</p><h2>{t.about}</h2><p>{t.aboutText}</p><div className="region"><b>{t.region}</b><span>{t.regionText}</span></div></div></section>
  <section className="section" id="portfolio"><div className="section-top"><div><p className="eyebrow dark">— {t.portfolio}</p><h2>REAL WORK. REAL RESULTS.</h2></div><p className="muted">{t.portfolioText}</p></div><div className="gallery"><span>PROJECT GALLERY</span><b>PORTFOLIO<br/>COMING INTO FOCUS</b><small>PHOTOS ADDED AFTER PUBLICATION APPROVAL</small></div></section>
