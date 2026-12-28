@@ -1,0 +1,49 @@
+export const locales = ["ru", "et", "en"] as const;
+export type Locale = (typeof locales)[number];
+
+const ru = {
+  nav:["Услуги","Материалы","Портфолио","Техника","О компании","Контакты"],
+  eyebrow:"Строительство · благоустройство · Эстония",
+  title:"Пространства, в которых всё на своём месте.",
+  intro:"Укладка тротуарной плитки, установка бордюров, асфальтирование и благоустройство территорий.",
+  cta:"Заказать расчёт", more:"Посмотреть услуги",
+  services:"Наши услуги", servicesTitle:"Работы, которые создают основу",
+  list:[["01","Тротуарная плитка","Устройство покрытий для дворов, дорожек и общественных пространств."],["02","Бордюры","Установка дорожных и садовых бордюров с подготовкой основания."],["03","Асфальтирование","Устройство и обновление асфальтовых покрытий."],["04","Подготовка оснований","Подготовительные земляные и строительные работы."],["05","Благоустройство","Комплексное обустройство прилегающих территорий."],["06","Зимнее обслуживание","Сезонная уборка снега на территориях и парковках."]],
+  about:"Практичный подход. Аккуратное исполнение.", aboutText:"Выполняем строительные и благоустроительные работы в Эстонии. Основное внимание — подготовке основания, качеству укладки и порядку на объекте.",
+  region:"Работаем по Эстонии", regionText:"Особое внимание — Ида-Вирумаа и соседним регионам: Нарва, Йыхви, Силламяэ и Кохтла-Ярве.",
+  portfolio:"Наши работы", portfolioText:"Портфолио будет наполняться проверенными фотографиями после подтверждения прав на публикацию.",
+  equipment:"Техника для выполнения работ", contact:"Расскажите, что нужно сделать", contactText:"Оставьте контактный номер — обсудим задачу и подготовим расчёт.",
+  name:"Ваше имя", phone:"Телефон", email:"Email (необязательно)", message:"Кратко опишите задачу", send:"Подготовить заявку",
+  formNote:"Форма пока демонстрационная. Безопасная отправка заявок будет подключена следующим этапом.",
+  footer:"Строительные и благоустроительные работы в Эстонии."
+};
+const et = {
+  nav:["Teenused","Materjalid","Portfoolio","Tehnika","Ettevõttest","Kontakt"],
+  eyebrow:"Ehitus · heakorratööd · Eesti", title:"Hästi tehtud töö loob korrastatud ruumi.",
+  intro:"Sillutiskivide paigaldus, äärekivid, asfalteerimine ja territooriumide heakorratööd.",
+  cta:"Küsi hinnapakkumist",more:"Vaata teenuseid",services:"Meie teenused",servicesTitle:"Tööd, mis loovad tugeva aluse",
+  list:[["01","Sillutiskivid","Katete rajamine hoovidele, kõnniteedele ja avalikele aladele."],["02","Äärekivid","Tee- ja aiapiirete paigaldus koos aluspinna ettevalmistusega."],["03","Asfalteerimine","Asfaltkatete rajamine ja uuendamine."],["04","Aluspinna ettevalmistus","Ettevalmistavad pinnase- ja ehitustööd."],["05","Heakorratööd","Territooriumide terviklik korrastamine."],["06","Talvine hooldus","Hooajaline lumekoristus territooriumidel ja parklates."]],
+  about:"Praktiline lähenemine. Korralik teostus.",aboutText:"Teostame ehitus- ja heakorratöid Eestis. Pöörame tähelepanu aluspinna ettevalmistusele, paigalduse kvaliteedile ja korrale objektil.",
+  region:"Tegutseme üle Eesti",regionText:"Erilist tähelepanu pöörame Ida-Virumaale ja naaberpiirkondadele: Narva, Jõhvi, Sillamäe ja Kohtla-Järve.",
+  portfolio:"Meie tööd",portfolioText:"Portfoolio täieneb kontrollitud objektifotodega pärast avaldamisõiguste kinnitamist.",
+  equipment:"Töödeks vajalik tehnika",contact:"Kirjeldage oma töövajadust",contactText:"Jätke oma telefoninumber — arutame ülesande läbi ja koostame pakkumise.",
+  name:"Teie nimi",phone:"Telefon",email:"E-post (valikuline)",message:"Kirjeldage lühidalt tööd",send:"Koosta päring",
+  formNote:"Päringuvorm on esialgu näidis. Turvaline päringute saatmine lisatakse järgmises etapis.",
+  footer:"Ehitus- ja heakorratööd Eestis."
+};
+const en = {
+  nav:["Services","Materials","Portfolio","Equipment","About","Contact"],
+  eyebrow:"Construction · landscaping · Estonia",title:"Well-built spaces. Thoughtful results.",
+  intro:"Paving installation, kerbs, asphalt works and site landscaping.",cta:"Request an estimate",more:"Explore services",
+  services:"What we do",servicesTitle:"Work that builds a solid foundation",
+  list:[["01","Paving","Paving surfaces for courtyards, paths and public spaces."],["02","Kerbs","Road and garden kerb installation with base preparation."],["03","Asphalt works","Installation and renewal of asphalt surfaces."],["04","Base preparation","Preparatory groundworks and construction tasks."],["05","Landscaping","Well-planned improvement of surrounding areas."],["06","Winter maintenance","Seasonal snow clearing for sites and parking areas."]],
+  about:"A practical approach. Careful execution.",aboutText:"We carry out construction and landscaping works in Estonia, focusing on proper base preparation, quality installation and an orderly site.",
+  region:"Working across Estonia",regionText:"With a particular focus on Ida-Viru County and nearby areas: Narva, Jõhvi, Sillamäe and Kohtla-Järve.",
+  portfolio:"Selected work",portfolioText:"The portfolio will feature verified project photos once publication rights have been confirmed.",
+  equipment:"Equipment for the job",contact:"Tell us what needs to be done",contactText:"Leave your phone number and we will discuss the task and prepare an estimate.",
+  name:"Your name",phone:"Phone",email:"Email (optional)",message:"Briefly describe the task",send:"Prepare request",
+  formNote:"The form is a preview. Secure request submission will be connected in the next development stage.",
+  footer:"Construction and landscaping works in Estonia."
+};
+export const content:Record<Locale,typeof ru> = {ru,et,en};
+export function isLocale(value:string):value is Locale{return locales.includes(value as Locale);}
