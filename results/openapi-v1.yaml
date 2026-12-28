@@ -254,6 +254,49 @@ paths:
                 $ref: '#/components/schemas/ContactResponse'
         '500':
           $ref: '#/components/responses/ServerError'
+  /api/v1/public/inquiry-attachments:
+    post:
+      tags: [Public Inquiries]
+      summary: Upload an optional inquiry attachment into private quarantine
+      description: |
+        Anonymous upload is permitted only for an inquiry attachment and is subject
+        to strict abuse controls. The file is stored privately and is not a media
+        archive asset or public portfolio candidate. The response exposes only an
+        opaque attachment identifier, never a URL or storage key. The identifier
+        is short-lived and single-use when bound to an inquiry; exact expiry,
+        byte/pixel limits, allowlist and scanner are OPEN. Technical checks must
+        fail closed. Personal data must not be sent to unapproved external services.
+      x-requirement-status: DIRECT_RULE_PROPOSED_BINDING
+      security: []
+      requestBody:
+        required: true
+        content:
+          multipart/form-data:
+            schema:
+              type: object
+              required: [file]
+              properties:
+                file:
+                  type: string
+                  format: binary
+              additionalProperties: false
+      responses:
+        '202':
+          description: Accepted into private quarantine; not publicly accessible.
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/InquiryAttachmentUploadAcceptedResponse'
+        '400':
+          $ref: '#/components/responses/BadRequest'
+        '413':
+          $ref: '#/components/responses/PayloadTooLarge'
+        '415':
+          $ref: '#/components/responses/UnsupportedMediaType'
+        '429':
+          $ref: '#/components/responses/RateLimited'
+        '500':
+          $ref: '#/components/responses/ServerError'
   /api/v1/public/inquiries:
     post:
       tags: [Public Inquiries]
@@ -1970,6 +2013,31 @@ components:
           type: array
           items:
             type: string
+        attachment_ids:
+          type: array
+          description: Optional opaque IDs returned by the private inquiry-attachment upload endpoint. Each ID must be valid, unused and associated with this submission.
+          items:
+            type: string
+      additionalProperties: false
+    InquiryAttachmentUploadAccepted:
+      type: object
+      required: [attachment_id, status]
+      properties:
+        attachment_id:
+          type: string
+          description: Opaque, non-public identifier; not a URL or storage key.
+        status:
+          type: string
+          const: quarantined
+      additionalProperties: false
+    InquiryAttachmentUploadAcceptedResponse:
+      type: object
+      required: [data, meta]
+      properties:
+        data:
+          $ref: '#/components/schemas/InquiryAttachmentUploadAccepted'
+        meta:
+          $ref: '#/components/schemas/Meta'
       additionalProperties: false
     InquiryCreated:
       type: object
