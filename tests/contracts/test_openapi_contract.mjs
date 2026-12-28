@@ -83,6 +83,8 @@ assert.ok(
 const schemas = spec.components.schemas;
 const properties = name => Object.keys(schemas[name]?.properties ?? {});
 const required = name => schemas[name]?.required ?? [];
+const inquiryAttachmentUpload = spec.paths["/api/v1/public/inquiry-attachments"]?.post;
+assert.ok(inquiryAttachmentUpload, "Public inquiry attachment upload route must exist");
 
 // Public DTOs are allowlists: internal location, approval, storage and pricing data stay private.
 for (const name of ["MaterialPublic", "PortfolioProjectPublic", "PublicMedia", "PagePublic", "ArticlePublic"]) {
@@ -121,8 +123,6 @@ assert.ok(inquiryAttachmentUpload.responses["429"], "Anonymous inquiry attachmen
 assert.ok(properties("InquiryCreate").includes("email"), "Inquiry email field must remain available");
 assert.ok(properties("InquiryCreate").includes("attachment_ids"), "Inquiry may reference optional private attachments");
 assert.ok(!required("InquiryCreate").includes("attachment_ids"), "Inquiry attachments must remain optional");
-const inquiryAttachmentUpload = spec.paths["/api/v1/public/inquiry-attachments"]?.post;
-assert.ok(inquiryAttachmentUpload, "Public inquiry attachment upload route must exist");
 assert.deepEqual(inquiryAttachmentUpload.security, [], "Inquiry attachment upload is a public form operation");
 assert.match(inquiryAttachmentUpload.description, /private.*quarantine/i, "Inquiry attachments must enter private quarantine");
 assert.match(inquiryAttachmentUpload.description, /never a URL or storage key/i, "Inquiry upload response must not expose storage location");
