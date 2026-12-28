@@ -201,3 +201,13 @@ footer p,footer>small{font-size:10px;letter-spacing:.04em}
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{scroll-behavior:auto!important;transition:none!important;animation:none!important}
 }
+
+.service-hero-image{position:absolute;inset:0 0 0 auto;width:76%;overflow:hidden}
+.service-hero-image img{width:100%;height:100%;object-fit:cover}
+.service-hero-image:after{content:"";position:absolute;inset:0;background:linear-gradient(90deg,#111b17 0%,rgba(17,27,23,.9) 22%,rgba(17,27,23,.45) 65%,rgba(17,27,23,.18)),linear-gradient(0deg,rgba(17,27,23,.45),transparent 60%)}
+.service-hero .grid{opacity:.2}
+.service-mark{padding:0}
+.service-mark img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.service-mark:before{content:"";position:absolute;inset:0;background:linear-gradient(0deg,rgba(14,24,18,.72),rgba(14,24,18,.05) 75%);z-index:1}
+.service-mark>span{position:absolute;left:28px;bottom:26px;z-index:2}
+@media(max-width:700px){.service-hero-image{width:100%}.service-hero-image:after{background:linear-gradient(90deg,rgba(17,27,23,.9),rgba(17,27,23,.52)),linear-gradient(0deg,rgba(17,27,23,.55),transparent 70%)}}
