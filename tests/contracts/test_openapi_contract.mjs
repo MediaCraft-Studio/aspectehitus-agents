@@ -196,7 +196,7 @@ for (const code of backupPermissionCodes) {
 }
 assert.match(backupSpec, /outside the primary server/i, "Backup spec must require off-host storage");
 assert.match(backupSpec, /restore.*tested|restoration has been tested/i, "Backup spec must require restore verification");
-assert.match(backupSpec, /production.*isolated|isolated.*production/i, "Restore drills must be isolated from production");
+assert.match(backupSpec, /isolated non-production environment/i, "Restore drills must be isolated from production");
 
 let checkedPublicOperations = 0;
 for (const [path, pathItem] of Object.entries(spec.paths)) {
