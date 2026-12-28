@@ -1148,7 +1148,8 @@ paths:
         '403':
           $ref: '#/components/responses/Forbidden'
         '404':
-          $ref: '#/components/responses/NotFound'  /api/v1/admin/audit-events:
+          $ref: '#/components/responses/NotFound'
+  /api/v1/admin/audit-events:
     get:
       tags: [Admin Authentication]
       summary: Read audit events
