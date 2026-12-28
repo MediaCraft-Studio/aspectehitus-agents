@@ -5,6 +5,7 @@ import YAML from "yaml";
 const apiText = await readFile("results/openapi-v1.yaml", "utf8");
 const matrix = await readFile("results/02-backend-permission-matrix-and-publication-workflow.md", "utf8");
 const dictionary = await readFile("results/02-backend-data-dictionary.md", "utf8");
+const erd = await readFile("results/02-backend-data-model-erd.md", "utf8");
 const spec = YAML.parse(apiText, { uniqueKeys: true });
 
 assert.equal(spec.openapi, "3.1.0", "OpenAPI version must be 3.1.0");
@@ -123,6 +124,11 @@ assert.ok(inquiryAttachmentUpload.responses["429"], "Anonymous inquiry attachmen
 assert.ok(properties("InquiryCreate").includes("email"), "Inquiry email field must remain available");
 assert.ok(properties("InquiryCreate").includes("attachment_ids"), "Inquiry may reference optional private attachments");
 assert.ok(!required("InquiryCreate").includes("attachment_ids"), "Inquiry attachments must remain optional");
+const inquiryAttachmentEntity = erd.split("INQUIRY_ATTACHMENT {")[1]?.split("}")[0] ?? "";
+assert.match(inquiryAttachmentEntity, /inquiry_id nullable_identifier/,
+  "Inquiry attachment must support private pre-submission quarantine before binding");
+assert.match(erd, /not a `MediaAsset`/,
+  "Inquiry intake attachments must remain separate from the portfolio media archive");
 assert.deepEqual(inquiryAttachmentUpload.security, [], "Inquiry attachment upload is a public form operation");
 assert.match(inquiryAttachmentUpload.description, /private.*quarantine/i, "Inquiry attachments must enter private quarantine");
 assert.match(inquiryAttachmentUpload.description, /never a URL or storage key/i, "Inquiry upload response must not expose storage location");
