@@ -339,6 +339,42 @@
 
 Ни одно OPEN-решение не утверждается этим документом и не должно самостоятельно превращаться в обязательное требование агентом.
 
+## 8.1. Коды разрешений API — проектный словарь
+
+Коды ниже синхронизированы с `x-required-permission` в `results/openapi-v1.yaml` и словарём разрешений в матрице доступа. Это **PROPOSED**, не утверждённая владельцем политика и не реализованные ACL.
+
+| Код | Назначение | Статус |
+|---|---|---|
+| access.roles.read | Просмотр ролей и назначенных разрешений | PROPOSED |
+| access.roles.manage | Изменение разрешений ролей | PROPOSED; критическая операция |
+| audit.read | Просмотр аудита в разрешённой области | PROPOSED |
+| catalog.equipment.read | Просмотр административного каталога техники | PROPOSED |
+| catalog.equipment.manage | Изменение карточек техники | PROPOSED |
+| catalog.material.read | Просмотр административного каталога материалов | PROPOSED |
+| catalog.material.manage | Изменение карточек материалов | PROPOSED |
+| catalog.service.read | Просмотр административного каталога услуг | PROPOSED |
+| catalog.service.manage | Изменение карточек услуг | PROPOSED |
+| cms.page.read | Просмотр страниц и версий | PROPOSED |
+| cms.page.create | Создание страниц и черновиков | PROPOSED |
+| cms.page.edit | Изменение разрешённых черновиков | PROPOSED |
+| cms.page.submit_review | Отправка версии на проверку | PROPOSED |
+| cms.page.approve | Утверждение версии | PROPOSED |
+| cms.page.publish | Публикация/снятие с публикации | PROPOSED |
+| inquiry.read | Просмотр заявок в разрешённой области | PROPOSED |
+| inquiry.manage | Обработка заявок и изменение разрешённых полей | PROPOSED |
+| localization.translation.read | Просмотр переводов | PROPOSED |
+| localization.translation.edit | Создание и изменение переводов | PROPOSED |
+| localization.translation.approve | Проверка и утверждение перевода | PROPOSED |
+| localization.translation.publish | Публикация ранее утверждённого перевода | PROPOSED |
+| media.permission.review | Проверка прав на использование медиа | PROPOSED |
+| media.publication.approve | Утверждение публикации медиа | PROPOSED |
+| media.upload | Загрузка медиа в непубличную зону | PROPOSED |
+| role.assign | Назначение ролей пользователям | PROPOSED |
+| user.manage | Управление учётными записями | PROPOSED |
+| user.sessions.revoke | Отзыв активных сессий пользователя | PROPOSED |
+
+Право на операцию само по себе не отменяет проверку области действия, состояния объекта, согласия/прав на медиа и серверных инвариантов. Неизвестное или отсутствующее разрешение трактуется как запрет. Состав ролей и распределение этих кодов остаются OPEN до утверждения владельцем.
+
 ## 9. Статус реализации
 
 Словарь описывает проектируемые данные. Он не подтверждает наличие таблиц, миграций, API, механизма публикации, хранения файлов или тестов. До реализации все сущности имеют статус **NOT IMPLEMENTED**.
