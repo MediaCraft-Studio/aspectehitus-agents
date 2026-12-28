@@ -7,6 +7,7 @@ const matrix = await readFile("results/02-backend-permission-matrix-and-publicat
 const dictionary = await readFile("results/02-backend-data-dictionary.md", "utf8");
 const erd = await readFile("results/02-backend-data-model-erd.md", "utf8");
 const backupSpec = await readFile("results/02-backend-backup-restore-spec.md", "utf8");
+const coreSpec = await readFile("results/02-backend-database-api-spec.md", "utf8");
 const spec = YAML.parse(apiText, { uniqueKeys: true });
 
 assert.equal(spec.openapi, "3.1.0", "OpenAPI version must be 3.1.0");
@@ -207,6 +208,14 @@ assert.match(dictionary, /### 6\.5 NotificationOutbox/,
   "Data dictionary must define the notification outbox");
 assert.match(dictionary, /### 6\.6 BackupOperation/,
   "Data dictionary must define backup operation records");
+assert.match(coreSpec, /\| NotificationOutbox \|/,
+  "Core database spec must include NotificationOutbox");
+assert.match(coreSpec, /\| BackupOperation \|/,
+  "Core database spec must include BackupOperation");
+assert.match(backupSpec, /current OpenAPI contract intentionally defines no backup\/restore HTTP routes/i,
+  "Backup spec must state that operational API boundary remains OPEN");
+assert.ok(!Object.keys(spec.paths).some(path => /backup|restore/i.test(path)),
+  "Do not expose backup/restore routes before the operational control plane is approved");
 
 let checkedPublicOperations = 0;
 for (const [path, pathItem] of Object.entries(spec.paths)) {
