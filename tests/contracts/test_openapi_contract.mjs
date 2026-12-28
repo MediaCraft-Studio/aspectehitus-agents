@@ -119,6 +119,22 @@ assert.ok(schemas.InquiryCreate.properties.consent.required.includes("notice_ver
   "Consent evidence must identify the notice version");
 assert.deepEqual(schemas.InquiryCreate.properties.preferred_contact_method.enum, ["phone", "email", "telegram"],
   "Inquiry contact preference must use supported response channels");
+const emailPreferenceRule = schemas.InquiryCreate.allOf?.find(rule =>
+  rule.if?.properties?.preferred_contact_method?.const === "email");
+assert.ok(emailPreferenceRule, "Email contact preference must have a conditional validation rule");
+assert.ok(emailPreferenceRule.then?.required?.includes("email"),
+  "Email must be required when email is the selected contact channel");
+assert.equal(emailPreferenceRule.then?.properties?.email?.type, "string",
+  "Email contact preference must reject a null email");
+const adminInquiryRequired = required("AdminInquiry");
+for (const field of ["city_or_address", "preferred_contact_method", "status"]) {
+  assert.ok(adminInquiryRequired.includes(field), `Admin inquiry response must include required field: ${field}`);
+}
+assert.deepEqual(schemas.AdminInquiry.properties.preferred_contact_method.enum, ["phone", "email", "telegram"],
+  "Admin inquiry contact preference must use the same channel enum");
+assert.deepEqual(schemas.AdminInquiry.properties.status.enum,
+  ["received", "in_progress", "awaiting_client", "closed", "archived"],
+  "Admin inquiry status enum must be explicit and consistent with update contract");
 assert.deepEqual(inquiryAttachmentUpload.responses["202"].content["application/json"].schema.$ref,
   "#/components/schemas/InquiryAttachmentUploadAcceptedResponse",
   "Inquiry upload must return the private acceptance envelope");
