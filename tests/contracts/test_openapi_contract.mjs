@@ -140,7 +140,7 @@ for (const [path, pathItem] of adminPaths) {
 }
 assert.ok(checkedAdminOperations >= 25, "Expected broad protected administrative operation coverage");
 
-const permissionCodesInMatrix = [...matrix.matchAll(/^\\| ([a-z][a-z0-9._]+) \\|/gm)].map(match => match[1]);
+const permissionSection = matrix.split("## 3. Словарь разрешений")[1]?.split("## 4.")[0] ?? "";\nconst permissionCodesInMatrix = [...permissionSection.matchAll(/^\\|\\s*([a-z][a-z0-9._]+)\\s*\\|/gm)].map(match => match[1]);
 for (const code of permissionCodesInMatrix) {
   assert.ok(dictionary.includes(code), `Permission dictionary is missing matrix code ${code}`);
 }
