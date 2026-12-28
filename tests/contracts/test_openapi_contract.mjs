@@ -6,6 +6,7 @@ const apiText = await readFile("results/openapi-v1.yaml", "utf8");
 const matrix = await readFile("results/02-backend-permission-matrix-and-publication-workflow.md", "utf8");
 const dictionary = await readFile("results/02-backend-data-dictionary.md", "utf8");
 const erd = await readFile("results/02-backend-data-model-erd.md", "utf8");
+const backupSpec = await readFile("results/02-backend-backup-restore-spec.md", "utf8");
 const spec = YAML.parse(apiText, { uniqueKeys: true });
 
 assert.equal(spec.openapi, "3.1.0", "OpenAPI version must be 3.1.0");
@@ -183,6 +184,19 @@ assert.equal(new Set(permissionCodesInDictionary).size, permissionCodesInDiction
   "Permission dictionary must not contain duplicate permission codes");
 assert.deepEqual([...permissionCodesInDictionary].sort(), [...permissionCodesInMatrix].sort(),
   "Permission dictionary and matrix must contain exactly the same permission codes");
+const backupPermissionCodes = [
+  "backup.status.read",
+  "backup.create.manual",
+  "backup.download",
+  "backup.restore.test"
+];
+for (const code of backupPermissionCodes) {
+  assert.ok(permissionCodesInMatrix.includes(code), `Backup permission matrix is missing ${code}`);
+  assert.ok(permissionCodesInDictionary.includes(code), `Backup data dictionary is missing ${code}`);
+}
+assert.match(backupSpec, /outside the primary server/i, "Backup spec must require off-host storage");
+assert.match(backupSpec, /restore.*tested|restoration has been tested/i, "Backup spec must require restore verification");
+assert.match(backupSpec, /production.*isolated|isolated.*production/i, "Restore drills must be isolated from production");
 
 let checkedPublicOperations = 0;
 for (const [path, pathItem] of Object.entries(spec.paths)) {
