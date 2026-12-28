@@ -7,6 +7,7 @@ on:
       - "results/02-backend-permission-matrix-and-publication-workflow.md"
       - "results/02-backend-data-dictionary.md"
       - "results/02-backend-data-model-erd.md"
+      - "results/02-backend-database-api-spec.md"
       - "results/02-backend-inquiry-notification-delivery-spec.md"
       - "results/02-backend-backup-restore-spec.md"
       - "results/02-backend-contract-security-review.md"
