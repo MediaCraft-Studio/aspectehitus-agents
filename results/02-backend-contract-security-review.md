@@ -35,3 +35,25 @@ These checks validate the specification's shape and declared invariants only. Th
 ## Release gate
 
 Do not mark Stage 2 backend as implementation-ready until the OPEN decisions above are resolved, the owner-approved role/publishing policy is recorded, implementation exists, and runtime/API tests demonstrate the controls.
+
+
+## Cross-contract audit — inquiry validation and response-shape gates
+
+### Corrected invariant
+
+The inquiry contract previously allowed `preferred_contact_method=email` while `email` was absent or null. This is now constrained with an OpenAPI conditional schema: email remains optional for phone/Telegram preferences, but is required as a non-empty valid email address when email is selected. The Russian API contract and data dictionary now state the same rule. Contract tests guard this conditional behavior and the AdminInquiry response's required fields and channel/status enums.
+
+### Remaining OPEN release gates
+
+1. **Public contact DTO:** `ContactResponse.data` currently permits arbitrary properties. The exact owner-approved public contact field allowlist is not known. Keep this schema explicitly OPEN and do not implement/publicly expose arbitrary stored contact fields.
+2. **CMS block DTO:** `PageBlock.content` still permits arbitrary properties. This is deliberately OPEN pending approval of the finite block catalogue and per-block schemas. The current generic object is not implementation-ready.
+3. **Admin page version summaries:** nested version items currently permit arbitrary properties. Define a finite allowlist before implementation; do not serialize ORM/database records directly.
+4. **Pagination coverage:** cursor pagination appears on some list routes but not consistently across public catalogues and admin lists. Decide which collections are bounded, the default/maximum page sizes, stable sort keys and cursor semantics before implementation. Do not silently return unbounded collections.
+5. **Inquiry idempotency:** duplicate submission behavior is described but no request-level idempotency header/key contract is defined. Decide key scope, retention, payload mismatch behavior and replay response before runtime implementation. Outbox deduplication alone does not prevent duplicate inquiry records.
+6. **Inquiry consent visibility:** the data model records consent version and acceptance time, but the current AdminInquiry response does not expose consent evidence metadata. Decide which authorized staff need to inspect it and define a minimal scoped response; do not expose legal evidence publicly.
+7. **List filters and bounds:** portfolio filter values and array inputs such as material/attachment IDs have no complete bound/normalization policy. Define safe limits and duplicate handling before production.
+8. **Contact-channel semantics:** the conditional email rule validates the applicant's selected preference; it does not define delivery providers, Telegram automation, or guarantee that those channels are operational in V1.
+
+### Status
+
+The inquiry conditional-email mismatch is corrected at specification level and covered by static contract tests. The remaining items are documented OPEN decisions, not defects that can be safely resolved by inventing product policy or numeric limits. CI does not establish runtime validation, authorization, pagination, idempotency or privacy enforcement.
