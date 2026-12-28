@@ -119,3 +119,30 @@ Until the route and translation-identity gaps are resolved, treat `results/opena
 - Select a canonical translation identity and align the data model, API table and OpenAPI.
 - Keep unbound permission codes explicitly marked as reserved/deferred.
 - Before implementation, add cross-artifact tests that compare every approved operation and permission with the canonical OpenAPI inventory.
+
+
+## DTO and logical-entity alignment audit — field-level findings
+
+**Scope:** static comparison of OpenAPI component schemas and operation payloads with the logical data dictionary and ERD. No SQL types, constraints or runtime behavior are inferred.
+
+### Findings and release gates
+
+1. **Translation model conflict.** OpenAPI Translation uses id, source_id, locale, state and generic content. The dictionary and ERD describe locale_code, target_type, target_id, field_key, translated_value, source_reference, review_state and reviewer provenance. The narrative route also addresses a translation by target tuple, while OpenAPI uses translationId. This affects identity and granularity, not merely naming. **OPEN:** choose one canonical translation aggregate and identity model, then align routes, create/update/list/read DTOs, ERD and dictionary. Do not silently map source_id to target_id or content to one field value.
+2. **Audit correlation mismatch.** OpenAPI AuditEvent exposes request_id; the dictionary uses correlation_id and describes optional safe metadata. The ERD lists actor/action/target/time/outcome but not either correlation field or metadata. **OPEN:** select one correlation name and decide whether a bounded allowlisted metadata projection belongs in the DTO. Never expose arbitrary metadata or secrets.
+3. **CMS version representation is incomplete and permissive.** The dictionary/ERD describe PageVersion fields including page_id, version_number, state, author_user_id, created_at and content_snapshot, plus ContentBlock rows. OpenAPI AdminPage.versions[] is an object with additionalProperties true; there is no canonical PageVersion DTO, and PageBlock.content is intentionally open. **OPEN:** define a finite version-summary allowlist and decide whether version content is represented as blocks, a snapshot, or both. Do not serialize database records directly.
+4. **Inquiry response is a privacy projection, not a full entity.** The logical model includes consent context; AdminInquiry exposes operational contact/status fields but omits consent evidence details. This may be correct data minimization, but authorized staff's minimum evidence view is undefined. **OPEN:** define a separate scoped consent-evidence projection or explicitly state that evidence is not returned through this DTO; never add it to public responses.
+5. **Media rights and approval entities lack canonical reusable DTOs.** The dictionary and ERD define MediaPermission and PublicationApproval fields and provenance; OpenAPI has review/decision operations but no dedicated reusable DTOs for the complete records. **OPEN:** define narrow request/response projections including exact media/version/review-cycle binding and actor provenance derived from the session. Avoid exposing evidence storage references, internal keys or unrestricted history.
+6. **Session and identity boundary.** Dictionary/ERD describe persistence fields such as token hash, expiry and revocation; OpenAPI exposes a minimal session/profile response and omits credentials. This is appropriate projection behavior, but documents should distinguish persistence entities from transport DTOs.
+7. **Requiredness is not physical nullability.** The dictionary distinguishes business-required fields from physical NOT NULL. OpenAPI required/nullable declarations are transport rules. **OPEN:** map DTO requiredness to persistence constraints deliberately after database selection.
+
+### Reconciliation rules
+
+- Maintain separate persistence entities and transport DTOs; document each DTO as an allowlist/projection.
+- Resolve Translation identity and AuditEvent correlation naming before implementation.
+- Close PageVersion, consent-evidence and media-review/approval DTO gates before implementing those admin operations.
+- Keep privacy-minimizing omissions explicit; do not copy all entity fields into responses.
+- Add database-specific constraints only after datastore and transaction model selection.
+
+### Status
+
+The audit identified model alignment decisions and incomplete DTO allowlists. It did not change business policy or invent field values. Static contract tests cannot prove database consistency, access scoping or runtime data minimization.
