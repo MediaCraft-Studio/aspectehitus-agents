@@ -112,6 +112,12 @@ assert.equal(schemas.InquiryCreate.properties.consent.properties.accepted.const,
   "Privacy notice acknowledgement must be affirmative");
 assert.ok(schemas.InquiryCreate.properties.consent.required.includes("notice_version"),
   "Consent evidence must identify the notice version");
+assert.deepEqual(schemas.InquiryCreate.properties.preferred_contact_method.enum, ["phone", "email", "telegram"],
+  "Inquiry contact preference must use supported response channels");
+assert.deepEqual(inquiryAttachmentUpload.responses["202"].content["application/json"].schema.$ref,
+  "#/components/schemas/InquiryAttachmentUploadAcceptedResponse",
+  "Inquiry upload must return the private acceptance envelope");
+assert.ok(inquiryAttachmentUpload.responses["429"], "Anonymous inquiry attachment upload must document rate limiting");
 assert.ok(properties("InquiryCreate").includes("email"), "Inquiry email field must remain available");
 assert.ok(properties("InquiryCreate").includes("attachment_ids"), "Inquiry may reference optional private attachments");
 assert.ok(!required("InquiryCreate").includes("attachment_ids"), "Inquiry attachments must remain optional");
