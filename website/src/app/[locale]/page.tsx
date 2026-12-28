@@ -3,6 +3,7 @@ import {notFound} from "next/navigation";
 import {content,isLocale,locales} from "@/lib/content";
 import {serviceSlugs} from "@/lib/service-content";
 import type {Metadata} from "next";
+import PortfolioSection from "@/components/portfolio-section";
 export function generateStaticParams(){return locales.map(locale=>({locale}))}
 export async function generateMetadata({params}:{params:Promise<{locale:string}>}):Promise<Metadata>{
  const {locale}=await params;
@@ -21,7 +22,7 @@ export default async function Page({params}:{params:Promise<{locale:string}>}){
  <section className="section" id="services"><div className="section-top"><div><p className="eyebrow dark">— {t.services}</p><h2>{t.servicesTitle}</h2></div><p className="muted">ASPECTEHITUS OÜ · ESTONIA</p></div><div className="cards">{t.list.map(([n,title,desc],i)=><Link className={i<2?"service featured":"service"} key={n} href={`/${locale}/services/${serviceSlugs[i]}`}><span>{n}</span><div><h3>{title}</h3><p>{desc}</p></div><b>↗</b></Link>)}</div></section>
  <section className="materials section" id="materials"><div><p className="eyebrow dark">— {t.materials}</p><h2>{t.materialsTitle}</h2><p>{t.materialsText}</p><a className="button" href="#contact">{t.cta} ↗</a></div><div className="materials-note"><span>ASPECTEHITUS OÜ</span><b>{t.materialsNote}</b></div></section>
  <section className="about section" id="about"><div className="visual"><span>BUILT ON SOLID GROUND</span><b>A<span>.</span></b></div><div><p className="eyebrow">— ASPECTEHITUS OÜ</p><h2>{t.about}</h2><p>{t.aboutText}</p><div className="region"><b>{t.region}</b><span>{t.regionText}</span></div></div></section>
- <section className="section" id="portfolio"><div className="section-top"><div><p className="eyebrow dark">— {t.portfolio}</p><h2>REAL WORK. REAL RESULTS.</h2></div><p className="muted">{t.portfolioText}</p></div><div className="gallery"><span>PROJECT GALLERY</span><b>PORTFOLIO<br/>COMING INTO FOCUS</b><small>PHOTOS ADDED AFTER PUBLICATION APPROVAL</small></div></section>
+ <PortfolioSection locale={locale}/>
  <section className="equipment section" id="equipment"><div><p className="eyebrow dark">— ASPECTEHITUS OÜ</p><h2>{t.equipment}</h2><p>Asphalt paver · Tractors · Bobcat · Roller · Loaders</p></div><div className="equip-list"><span>01　Asphalt paver</span><span>02　Tractors & loaders</span><span>03　Roller</span><span>04　Compact loaders</span></div></section>
  <section className="contact section" id="contact"><div><p className="eyebrow">— CONTACT</p><h2>{t.contact}</h2><p>{t.contactText}</p></div><form><label>{t.name}<input required name="name"/></label><label>{t.phone}<input required name="phone" type="tel"/></label><label>{t.email}<input name="email" type="email"/></label><label>{t.message}<textarea name="message" rows={3}/></label><button type="button" disabled>{t.send} ↗</button><small>{t.formNote}</small></form></section>
  <footer><Link className="brand" href={`/${locale}`}><b>A<span>.</span></b><strong>ASPECTEHITUS<small>OÜ · ESTONIA</small></strong></Link><p>{t.footer}</p><div>{locales.map(l=><Link key={l} href={`/${l}`}>{l.toUpperCase()}</Link>)}</div><small>© {new Date().getFullYear()} ASPECTEHITUS OÜ</small></footer>
