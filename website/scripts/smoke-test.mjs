@@ -39,7 +39,7 @@ async function waitForServer() {
   throw new Error(`Next.js server did not become ready.\\n${serverOutput}`);
 }
 
-async function expectStatus(path, expected) {
+async function expectStatus(path, expected, expectedLang) {
   const response = await fetch(`${base}${path}`);
   if (response.status !== expected) {
     throw new Error(`${path}: expected HTTP ${expected}, received ${response.status}`);
@@ -48,20 +48,27 @@ async function expectStatus(path, expected) {
   if (expected === 200 && body.length < 500) {
     throw new Error(`${path}: response body is unexpectedly short`);
   }
+  if (expected === 200 && expectedLang) {
+    const htmlTag = body.match(/<html\\b[^>]*>/i)?.[0] ?? "";
+    const actualLang = htmlTag.match(/\\blang="([^"]+)"/i)?.[1];
+    if (actualLang !== expectedLang) {
+      throw new Error(`${path}: expected server-rendered html lang="${expectedLang}", received "${actualLang ?? "missing"}"`);
+    }
+  }
   console.log(`HTTP ${response.status} ${path}`);
 }
 
 try {
   await waitForServer();
   for (const locale of locales) {
-    await expectStatus(`/${locale}`, 200);
+    await expectStatus(`/${locale}`, 200, locale);
     for (const service of services) {
-      await expectStatus(`/${locale}/services/${service}`, 200);
+      await expectStatus(`/${locale}/services/${service}`, 200, locale);
     }
   }
   await expectStatus("/ru/services/not-a-real-service", 404);
   await expectStatus("/xx", 404);
-  console.log("Smoke test passed: 3 locales, 18 service pages, and 2 not-found routes.");
+  console.log("Smoke test passed: 3 locales, 18 service pages, 20 server-rendered language checks, and 2 not-found routes.");
 } finally {
   server.kill("SIGTERM");
 }
