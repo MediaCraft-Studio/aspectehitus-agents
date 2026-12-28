@@ -267,10 +267,11 @@
 | consent.accepted | явное подтверждение ознакомления с политикой конфиденциальности | да | DIRECT по Master Spec §9.2; API binding PROPOSED |
 | consent.notice_version | версия показанного уведомления | да | PROPOSED для доказуемости; формат/хранение OPEN |
 | consent.accepted_at | время подтверждения, назначается сервером | да | PROPOSED; retention OPEN |
-| status | статус обработки | да | DIRECT по админ-процессу; значения OPEN |
+| status | статус обработки; API enum: received, in_progress, awaiting_client, closed, archived | да | DIRECT по наличию админ-процесса; enum PROPOSED и требует утверждения |
 | created_at | время создания | да | DIRECT: назначается сервером |
 
 Не добавлять клиентский пароль, учётную запись или публичный профиль к заявке. Не публиковать адрес из заявки.
+Если `preferred_contact_method=email`, поле email становится условно обязательным и не может быть null. При выборе phone или telegram email остаётся необязательным. Это правило валидации не означает, что компания обязана поддерживать email как единственный канал уведомления.
 
 ### 6.2 InquiryAttachment
 
