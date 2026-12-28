@@ -87,3 +87,35 @@ The inquiry conditional-email mismatch is corrected at specification level and c
 ### Status
 
 The current draft contains useful pieces (409 conflict responses, a proposed page `expected_version`, single-use attachment IDs, and transactional inquiry/outbox creation). It does **not** yet define all cross-request concurrency guarantees. These gates must remain OPEN until datastore/transaction design and owner-approved workflow semantics are settled, then be covered by integration tests against the selected database and worker implementation. Static CI can only guard that these requirements remain documented; it cannot prove race safety.
+
+
+## Cross-artifact consistency audit — API routes, permissions and data model
+
+**Scope:** compared the narrative API operation tables, OpenAPI paths and permission codes, data dictionary headings and ERD entities. This is a static documentation audit; it does not inspect a running backend.
+
+### Findings
+
+1. **Narrative API route inventory is broader than the machine-readable OpenAPI contract.** The API contracts document lists operations that do not currently exist as OpenAPI operations:
+   - `PATCH /api/v1/admin/page-versions/{version_id}` (draft block update);
+   - `POST /api/v1/admin/pages/{id}/archive`;
+   - `POST /api/v1/admin/page-versions/{id}/restore`;
+   - `POST /api/v1/admin/translations/{id}/submit-review`;
+   - `GET /api/v1/admin/media/{id}` and `PATCH /api/v1/admin/media/{id}`;
+   - `POST /api/v1/admin/media/{id}/submit-publication`;
+   - `POST /api/v1/admin/publication-approvals/{id}/revoke`.
+   These are not interchangeable with nearby operations. They remain proposed narrative entries only and must not be treated as implemented or fully contracted until the OpenAPI paths, request/response DTOs, permissions and conflict behavior are reconciled.
+2. **Translation resource identity differs between artifacts.** The narrative table describes a translation addressed by target type, target ID and field key, while OpenAPI currently addresses `{translationId}`. This is a genuine resource-model decision, not a harmless parameter-name difference. Choose one canonical identity model before implementation; do not silently map one to the other.
+3. **Permission coverage has two distinct meanings.** Every permission code used by an OpenAPI administrative operation is present in both the matrix and data dictionary. However, several codes in the matrix are reserved for operations absent from OpenAPI (archive/restore, media read/edit/revoke and backup/control-plane actions). The latter are proposed capability vocabulary, not currently callable API permissions. Keep that distinction explicit.
+4. **ERD and data dictionary are conceptually aligned at the entity-family level**, including combined dictionary headings (for example Role/Permission, Page/PageVersion, Locale/Translation, MediaAsset/MediaDerivative, MediaPermission/PublicationApproval). The ERD remains conceptual and does not define physical constraints; this audit does not infer missing SQL keys or uniqueness.
+5. **Status vocabulary is not fully normalized across artifacts.** Some API contract sections use workflow terms and status values whose final enum/transition policy remains OPEN. The OpenAPI enums are proposed contract values only; they do not constitute owner approval. Do not copy enum values into implementation without resolving the OPEN markers.
+
+### Reconciliation rule
+
+Until the route and translation-identity gaps are resolved, treat `results/openapi-v1.yaml` as the only machine-readable proposed API surface. Narrative-only routes are backlog proposals, not callable contract operations. Do not implement them from prose alone. Permission codes with no OpenAPI operation are reserved vocabulary only, not evidence of an exposed endpoint.
+
+### Required follow-up
+
+- Decide whether to add the missing route definitions or remove/mark the corresponding narrative routes as deferred.
+- Select a canonical translation identity and align the data model, API table and OpenAPI.
+- Keep unbound permission codes explicitly marked as reserved/deferred.
+- Before implementation, add cross-artifact tests that compare every approved operation and permission with the canonical OpenAPI inventory.
