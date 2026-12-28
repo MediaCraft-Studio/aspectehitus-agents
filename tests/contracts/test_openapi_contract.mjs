@@ -147,7 +147,7 @@ for (const code of permissionCodesInMatrix) {
 }
 
 const dictionarySection = dictionary.split("## 8.1. Коды разрешений API — проектный словарь")[1]?.split("## 9.")[0] ?? "";
-const permissionCodesInDictionary = [...dictionarySection.matchAll(/^\|\s*([a-z][a-z0-9._]+)\\s*\\|/gm)].map(match => match[1]);
+const permissionCodesInDictionary = [...dictionarySection.matchAll(/^\|\s*([a-z][a-z0-9._]+)\s*\|/gm)].map(match => match[1]);
 assert.equal(new Set(permissionCodesInMatrix).size, permissionCodesInMatrix.length,
   "Permission matrix must not contain duplicate permission codes");
 assert.equal(new Set(permissionCodesInDictionary).size, permissionCodesInDictionary.length,
