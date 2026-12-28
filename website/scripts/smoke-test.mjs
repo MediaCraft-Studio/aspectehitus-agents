@@ -68,7 +68,7 @@ try {
   }
   await expectStatus("/ru/services/not-a-real-service", 404);
   await expectStatus("/xx", 404);
-  console.log("Smoke test passed: 3 locales, 18 service pages, 20 server-rendered language checks, and 2 not-found routes.");
+  console.log("Smoke test passed: 3 locales, 18 service pages, 21 server-rendered language checks, and 2 not-found routes.");
 } finally {
   server.kill("SIGTERM");
 }
