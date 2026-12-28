@@ -354,6 +354,10 @@
 | access.roles.read | Просмотр ролей и назначенных разрешений | PROPOSED |
 | access.roles.manage | Изменение разрешений ролей | PROPOSED; критическая операция |
 | audit.read | Просмотр аудита в разрешённой области | PROPOSED |
+| backup.status.read | Просмотр статуса и журнала резервных копий | PROPOSED; scope OPEN |
+| backup.create.manual | Ручной запуск резервной копии владельцем | PROPOSED; DIRECT owner action, implementation OPEN |
+| backup.download | Защищённое скачивание резервной копии | PROPOSED; owner-only baseline, download controls OPEN |
+| backup.restore.test | Запуск/просмотр тестового восстановления в изолированной среде | PROPOSED; exact role scope OPEN |
 | catalog.equipment.read | Просмотр административного каталога техники | PROPOSED |
 | catalog.equipment.manage | Изменение карточек техники | PROPOSED |
 | catalog.material.read | Просмотр административного каталога материалов | PROPOSED |
