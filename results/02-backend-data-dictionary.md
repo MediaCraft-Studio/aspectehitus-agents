@@ -264,7 +264,9 @@
 | area | площадь | нет | DIRECT |
 | description | описание задачи | нет | DIRECT |
 | callback_time | желаемое время обратного звонка | нет | DIRECT |
-| consent | подтверждение согласия/информирования формы | OPEN | поле предусмотрено; точный текст и юридическое основание OPEN |
+| consent.accepted | явное подтверждение ознакомления с политикой конфиденциальности | да | DIRECT по Master Spec §9.2; API binding PROPOSED |
+| consent.notice_version | версия показанного уведомления | да | PROPOSED для доказуемости; формат/хранение OPEN |
+| consent.accepted_at | время подтверждения, назначается сервером | да | PROPOSED; retention OPEN |
 | status | статус обработки | да | DIRECT по админ-процессу; значения OPEN |
 | created_at | время создания | да | DIRECT: назначается сервером |
 
