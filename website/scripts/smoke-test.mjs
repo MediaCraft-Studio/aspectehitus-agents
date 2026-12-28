@@ -49,8 +49,8 @@ async function expectStatus(path, expected, expectedLang) {
     throw new Error(`${path}: response body is unexpectedly short`);
   }
   if (expected === 200 && expectedLang) {
-    const htmlTag = body.match(/<html\\b[^>]*>/i)?.[0] ?? "";
-    const actualLang = htmlTag.match(/\\blang="([^"]+)"/i)?.[1];
+    const htmlTag = body.match(/<html\b[^>]*>/i)?.[0] ?? "";
+    const actualLang = htmlTag.match(/\blang="([^"]+)"/i)?.[1];
     if (actualLang !== expectedLang) {
       throw new Error(`${path}: expected server-rendered html lang="${expectedLang}", received "${actualLang ?? "missing"}"`);
     }
