@@ -202,6 +202,8 @@ assert.match(erd, /NOTIFICATION_OUTBOX\s*\{/,
   "ERD must model the transactional notification outbox");
 assert.match(erd, /NOTIFICATION_OUTBOX \|\|--o\{ NOTIFICATION_ATTEMPT/,
   "Notification delivery attempts must belong to an outbox event");
+assert.match(erd, /NOTIFICATION_ATTEMPT\s*\{\s*id identifier\s*outbox_id identifier/,
+  "Notification attempts must reference their outbox event, not duplicate inquiry linkage");
 assert.match(erd, /BACKUP_OPERATION\s*\{/,
   "ERD must model backup and restore activity records");
 assert.match(dictionary, /### 6\.5 NotificationOutbox/,
