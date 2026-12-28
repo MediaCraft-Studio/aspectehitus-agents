@@ -79,6 +79,40 @@ assert.ok(
   "AI accounts must not assign roles"
 );
 
+
+const schemas = spec.components.schemas;
+const properties = name => Object.keys(schemas[name]?.properties ?? {});
+const required = name => schemas[name]?.required ?? [];
+
+// Public DTOs are allowlists: internal location, approval, storage and pricing data stay private.
+for (const name of ["MaterialPublic", "PortfolioProjectPublic", "PublicMedia", "PagePublic", "ArticlePublic"]) {
+  assert.equal(schemas[name]?.additionalProperties, false, `${name} must reject undeclared public fields`);
+}
+for (const name of ["MaterialPublic", "PortfolioProjectPublic", "PublicMedia"]) {
+  for (const key of properties(name)) {
+    assert.ok(!/(^|_)(price|cost|storage_key|internal_path|approval|consent_evidence|exact_address|gps|employee_id)(_|$)/i.test(key),
+      `${name} exposes a private field: ${key}`);
+  }
+}
+assert.ok(!properties("PortfolioProjectPublic").includes("address"),
+  "Public portfolio DTO must not expose a street address");
+assert.deepEqual(properties("PublicMedia").sort(), ["alt", "url"],
+  "Public media must expose only derivative URL and alt text");
+assert.ok(!properties("PublicationApprovalCreate").some(key => /actor|decided_by|user_id/i.test(key)),
+  "Publication actor must come from the authenticated session, not request data");
+assert.ok(!properties("PublicationApprovalResponse").some(key => /actor|decided_by|user_id/i.test(key)),
+  "Publication response must not expose actor identifiers");
+assert.ok(required("InquiryCreate").includes("phone"), "Inquiry phone must be required");
+assert.ok(!required("InquiryCreate").includes("email"), "Inquiry email must remain optional");
+assert.ok(properties("InquiryCreate").includes("email"), "Inquiry email field must remain available");
+assert.ok(!properties("AdminSession").some(key => /password|token|secret|credential/i.test(key)),
+  "Session profile must not expose credentials or secrets");
+assert.ok(
+  schemas.PageBlock.description?.includes("OPEN") &&
+  schemas.PageBlock.properties?.content?.additionalProperties === true,
+  "Unspecified CMS block payload must remain explicitly OPEN, not silently treated as a closed contract"
+);
+
 console.log(JSON.stringify({
   status: "PASS",
   openapi: spec.openapi,
@@ -86,5 +120,8 @@ console.log(JSON.stringify({
   adminOperations,
   permissionCodes: permissionCodes.size,
   localRefs: "all resolved",
-  securityInvariants: "passed"
+  securityInvariants: "passed",
+  publicDtoAllowlistChecks: "passed",
+  privacyAndSessionChecks: "passed",
+  cmsBlockSchema: "explicitly OPEN pending approved block catalog"
 }, null, 2));
