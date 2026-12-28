@@ -145,6 +145,27 @@ const permissionCodesInMatrix = [...permissionSection.matchAll(/^\|\s*([a-z][a-z
 for (const code of permissionCodesInMatrix) {
   assert.ok(dictionary.includes(code), `Permission dictionary is missing matrix code ${code}`);
 }
+
+const dictionarySection = dictionary.split("## 8.1. Коды разрешений API — проектный словарь")[1]?.split("## 9.")[0] ?? "";
+const permissionCodesInDictionary = [...dictionarySection.matchAll(/^\\|\\s*([a-z][a-z0-9._]+)\\s*\\|/gm)].map(match => match[1]);
+assert.equal(new Set(permissionCodesInMatrix).size, permissionCodesInMatrix.length,
+  "Permission matrix must not contain duplicate permission codes");
+assert.equal(new Set(permissionCodesInDictionary).size, permissionCodesInDictionary.length,
+  "Permission dictionary must not contain duplicate permission codes");
+assert.deepEqual([...permissionCodesInDictionary].sort(), [...permissionCodesInMatrix].sort(),
+  "Permission dictionary and matrix must contain exactly the same permission codes");
+
+let checkedPublicOperations = 0;
+for (const [path, pathItem] of Object.entries(spec.paths)) {
+  if (!path.startsWith("/api/v1/public/")) continue;
+  for (const [method, operation] of Object.entries(pathItem)) {
+    if (!["get", "post", "put", "patch", "delete"].includes(method)) continue;
+    checkedPublicOperations++;
+    assert.deepEqual(operation.security, [],
+      `Public operation must explicitly declare anonymous access: ${method.toUpperCase()} ${path}`);
+  }
+}
+assert.ok(checkedPublicOperations >= 10, "Expected explicit anonymous access on public API operations");
 for (const [path, method, phrase] of [
   ["/api/v1/admin/page-versions/{versionId}/approve", "post", /AI accounts cannot approve/i],
   ["/api/v1/admin/page-versions/{versionId}/publish", "post", /AI accounts cannot publish/i],
