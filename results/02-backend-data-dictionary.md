@@ -259,7 +259,7 @@
 | phone | телефон | да | DIRECT |
 | service_id / service reference | выбранная услуга | да | DIRECT |
 | city_or_address | город или адрес объекта | да | DIRECT |
-| preferred_contact_method | предпочтительный способ связи | да | DIRECT |
+| preferred_contact_method | предпочтительный канал обратной связи: phone, email или telegram | да | DIRECT по обязательности; enum PROPOSED |
 | email | email | нет | DIRECT |
 | area | площадь | нет | DIRECT |
 | description | описание задачи | нет | DIRECT |
