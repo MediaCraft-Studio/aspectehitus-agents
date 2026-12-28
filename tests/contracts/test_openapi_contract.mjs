@@ -104,6 +104,14 @@ assert.ok(!properties("PublicationApprovalResponse").some(key => /actor|decided_
   "Publication response must not expose actor identifiers");
 assert.ok(required("InquiryCreate").includes("phone"), "Inquiry phone must be required");
 assert.ok(!required("InquiryCreate").includes("email"), "Inquiry email must remain optional");
+assert.ok(required("InquiryCreate").includes("consent"), "Inquiry must acknowledge the privacy notice");
+assert.deepEqual(required("InquiryCreate").filter(key => ["name", "phone", "service_id", "city_or_address", "preferred_contact_method", "consent"].includes(key)).sort(),
+  ["city_or_address", "consent", "name", "phone", "preferred_contact_method", "service_id"],
+  "All required inquiry fields must remain present");
+assert.equal(schemas.InquiryCreate.properties.consent.properties.accepted.const, true,
+  "Privacy notice acknowledgement must be affirmative");
+assert.ok(schemas.InquiryCreate.properties.consent.required.includes("notice_version"),
+  "Consent evidence must identify the notice version");
 assert.ok(properties("InquiryCreate").includes("email"), "Inquiry email field must remain available");
 assert.ok(properties("InquiryCreate").includes("attachment_ids"), "Inquiry may reference optional private attachments");
 assert.ok(!required("InquiryCreate").includes("attachment_ids"), "Inquiry attachments must remain optional");
