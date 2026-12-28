@@ -159,6 +159,17 @@ assert.ok(
   schemas.PageBlock.properties?.content?.additionalProperties === true,
   "Unspecified CMS block payload must remain explicitly OPEN, not silently treated as a closed contract"
 );
+assert.ok(
+  schemas.ContactResponse.properties.data.description?.includes("OPEN") &&
+  schemas.ContactResponse.properties.data.additionalProperties === true,
+  "Public contact DTO must remain explicitly OPEN until owner-approved fields are defined"
+);
+assert.ok(
+  schemas.AdminPage.properties.versions.items.additionalProperties === true,
+  "Admin page version summaries remain an explicit implementation gate until allowlisted"
+);
+assert.match(dictionary, /preferred_contact_method=email[\s\S]*условно обязательным/,
+  "Data dictionary must document conditional email requirement");
 
 
 const adminPaths = Object.entries(spec.paths).filter(([path]) => path.startsWith("/api/v1/admin/"));
