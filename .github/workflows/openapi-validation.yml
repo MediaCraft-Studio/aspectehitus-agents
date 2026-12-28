@@ -7,6 +7,7 @@ on:
       - "results/02-backend-permission-matrix-and-publication-workflow.md"
       - "results/02-backend-data-dictionary.md"
       - "results/02-backend-contract-security-review.md"
+      - "results/02-backend-auth-publication-test-scenarios.md"
       - "tests/contracts/**"
       - ".github/workflows/openapi-validation.yml"
   workflow_dispatch:
