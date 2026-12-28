@@ -4,6 +4,7 @@ on:
   pull_request:
     paths:
       - "results/openapi-v1.yaml"
+      - "results/02-backend-permission-matrix-and-publication-workflow.md"
       - ".github/workflows/openapi-validation.yml"
   workflow_dispatch:
 
