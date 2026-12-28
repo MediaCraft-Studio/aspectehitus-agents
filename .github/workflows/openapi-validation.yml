@@ -29,6 +29,6 @@ jobs:
       - name: Validate OpenAPI document
         run: redocly lint results/openapi-v1.yaml --extends minimal --format github-actions
       - name: Install pinned YAML parser
-        run: npm install --global yaml@2.8.1
+        run: npm install --no-save yaml@2.8.1
       - name: Run contract invariant tests
         run: node tests/contracts/test_openapi_contract.mjs
