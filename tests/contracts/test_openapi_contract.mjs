@@ -126,8 +126,12 @@ for (const [path, pathItem] of adminPaths) {
     if (!["get", "post", "put", "patch", "delete"].includes(method)) continue;
     checkedAdminOperations++;
     const key = `${method.toUpperCase()} ${path}`;
-    assert.ok(Array.isArray(operation.security) && operation.security.length > 0,
-      `Administrative operation must require a session: ${key}`);
+    if (key === "POST /api/v1/admin/auth/login") {
+      assert.deepEqual(operation.security, [], "Login is the sole intentionally unauthenticated admin route");
+    } else {
+      assert.ok(Array.isArray(operation.security) && operation.security.length > 0,
+        `Administrative operation must require a session: ${key}`);
+    }
     if (!authExemptions.has(key)) {
       assert.ok(operation["x-required-permission"],
         `Administrative operation must declare a permission code: ${key}`);
